@@ -1292,6 +1292,29 @@
             z-index: 30;
         }
 
+        .elder-home-btn {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 12px;
+            font-size: 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(44,36,32,0.06);
+            background: linear-gradient(180deg, #ffffff, var(--sage-pale));
+            color: var(--sage);
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(44,36,32,0.06);
+        }
+
+        /* Ensure elder button is fixed and visible when elder-mode is active */
+        body.elder-mode .elder-home-btn {
+            display: inline-flex !important;
+            position: fixed;
+            top: 14px;
+            right: 18px;
+            z-index: 1300;
+        }
+
         .panel-menu-trigger {
             width: 38px;
             height: 38px;
@@ -2266,10 +2289,12 @@
                 <button class="panel-menu-item" type="button" role="menuitem" onclick="navigateFromPanelMenu('home')">首页</button>
                 <button class="panel-menu-item active" type="button" role="menuitem" onclick="navigateFromPanelMenu('chat')">💬 陪伴对话</button>
                 <button class="panel-menu-item" type="button" role="menuitem" onclick="navigateFromPanelMenu('hardware')">🛡️ 健康守护</button>
+                <button class="panel-menu-item" type="button" role="menuitem" onclick="navigateFromPanelMenu('message')">✉️ 留言</button>
                 <button class="panel-menu-item" type="button" role="menuitem" onclick="navigateFromPanelMenu('report')">📊 情绪报告</button>
                 <button class="panel-menu-item" type="button" role="menuitem" onclick="navigateFromPanelMenu('profile')">👤 个人中心</button>
             </div>
         </div>
+        <button id="elder-home-btn" class="elder-home-btn" type="button" aria-label="返回首页" onclick="elderGoHome()">🏠 首页</button>
 
         <div class="main-layout">
             <section class="left-panel">
@@ -2987,8 +3012,43 @@
             initEmotionCapture();
             initTongueDiagnosis();
             initPanelMenu();
+            applyAccessMode();
             renderChatHistory();
             initHistoryManager();
+        }
+
+        function getAccessModeFromUrl() {
+            const params = new URLSearchParams(window.location.search);
+            let mode = (params.get('mode') || '').trim().toLowerCase();
+
+            if (!mode) {
+                const hashValue = window.location.hash.replace('#', '').trim().toLowerCase();
+                mode = hashValue;
+            }
+
+            if (!mode) return '';
+
+            if (mode.includes('老年') || mode.includes('elder')) return 'elder';
+            if (mode.includes('家属') || mode.includes('family') || mode.includes('relative')) return 'family';
+            return '';
+        }
+
+        function applyAccessMode() {
+            if (!elements.panelMenuRow) return;
+            const mode = getAccessModeFromUrl();
+            if (mode === 'elder') {
+                // hide original menu and enable elder-mode UI
+                if (elements.panelMenuRow) elements.panelMenuRow.style.display = 'none';
+                closePanelMenu();
+                document.body.classList.add('elder-mode');
+            } else {
+                if (elements.panelMenuRow) elements.panelMenuRow.style.display = '';
+                document.body.classList.remove('elder-mode');
+            }
+        }
+
+        function elderGoHome() {
+            window.location.href = 'yiheyuan.html';
         }
 
         async function loadMockConfig() {
@@ -4731,8 +4791,7 @@
             { id: 'weather-commute', title: '查询明天天气并提醒出行', time: '今天 14:20', statusText: '进行中', statusClass: 'status-run', icon: '🌤' },
             { id: 'takeout-tonight', title: '帮我订今晚的外卖', time: '今天 12:05', statusText: '已完成', statusClass: 'status-done', icon: '🍱' },
             { id: 'clinic-friday', title: '预约周五的社区医院', time: '昨天', statusText: '已完成', statusClass: 'status-done', icon: '🏥', summary: '已预约周五上午 10:00 社区医院全科门诊，并同步写入就诊提醒。' },
-            { id: 'holiday-message', title: '发送节日问候给家人', time: '3 天前', statusText: '已完成', statusClass: 'status-done', icon: '💌', summary: '已通过家庭群发送节日问候与合照，家人已回复"收到，节日快乐"。' },
-            { id: 'bank-bill', title: '查看银行账单', time: '4 天前', statusText: '已完成', statusClass: 'status-done', icon: '💳', summary: '已打开银行 App 并生成本月账单摘要，提醒本周餐饮支出偏高。' }
+            { id: 'holiday-message', title: '发送节日问候给家人', time: '3 天前', statusText: '已完成', statusClass: 'status-done', icon: '💌', summary: '已通过家庭群发送节日问候与合照，家人已回复"收到，节日快乐"。' }
         ];
 
         function loadSessions() {
@@ -5053,7 +5112,6 @@
                 case 'takeout-tonight': return getAgentTakeoutDetail();
                 case 'clinic-friday': return getAgentClinicDetail();
                 case 'holiday-message': return getAgentHolidayDetail();
-                case 'bank-bill': return getAgentBankBillDetail();
                 default: return '<div class="history-empty">暂无详情</div>';
             }
         }
@@ -5201,49 +5259,6 @@
                         <div class="exec-receipt-item"><div class="exec-receipt-label">已读状态</div><div class="exec-receipt-value">4 人已读</div></div>
                     </div>
                     <div class="exec-receipt-foot"><div class="exec-receipt-note">示例文案：祝大家节日快乐，身体健康，平安喜乐，我们周末见～</div><div class="exec-receipt-order">消息回执：MSG202604021832</div></div>
-                </div>
-            </div>`;
-        }
-
-        function getAgentBankBillDetail() {
-            return `
-            <div class="exec-card exec-card-success">
-                <div class="exec-card-head">
-                    <span class="exec-task-name">💳 查看银行账单</span>
-                    <span class="exec-badge status-ticket-success">✅ 已完成</span>
-                </div>
-                <div class="exec-steps">
-                    <div class="step-row"><div class="step-num step-done">✓</div><div class="step-body"><div class="step-name">识别账单分析任务</div><div class="step-desc">任务被解析为"进入银行 App → 读取本月账单 → 输出收支摘要与异常提醒"。</div></div></div>
-                    <div class="step-row"><div class="step-num step-done">✓</div><div class="step-body"><div class="step-name">进入账单中心</div><div class="step-desc">自动登录常用银行卡账户，打开"本月账单"与分类统计页面。</div></div></div>
-                    <div class="step-row"><div class="step-num step-done">✓</div><div class="step-body"><div class="step-name">汇总收支结构</div><div class="step-desc">按餐饮、打车、医疗、日用品等类别计算支出占比，识别大额支出记录。</div></div></div>
-                    <div class="step-row"><div class="step-num step-done">✓</div><div class="step-body"><div class="step-name">生成智能提醒</div><div class="step-desc">输出"餐饮支出偏高、医保报销尚未到账"的账单洞察与风险提示。</div></div></div>
-                </div>
-                <div class="log-area">
-                    <div class="log-line"><span class="log-time">20:14:03</span><span class="log-badge log-run-badge">[RUN]</span><span class="log-text">开始读取招商银行卡本月账单。</span></div>
-                    <div class="log-line"><span class="log-time">20:14:07</span><span class="log-badge log-dom">[DOM]</span><span class="log-text">进入"收支明细"页面，切换至 2026 年 4 月视图。</span></div>
-                    <div class="log-line"><span class="log-time">20:14:13</span><span class="log-badge log-data">[DATA]</span><span class="log-text">本月支出 ￥4,286.2，收入 ￥6,800.0，净结余 ￥2,513.8。</span></div>
-                    <div class="log-line"><span class="log-time">20:14:19</span><span class="log-badge log-hit">[HIT]</span><span class="log-text">发现餐饮支出环比上涨 18%，打车支出上涨 12%。</span></div>
-                    <div class="log-line"><span class="log-time">20:14:23</span><span class="log-badge log-ok">[OK]</span><span class="log-text">账单摘要已生成，可用于后续预算控制与家庭护理开支评估。</span></div>
-                </div>
-                <div class="exec-receipt">
-                    <div class="exec-receipt-head">
-                        <div><div class="exec-receipt-title">📊 账单汇总 / 分析摘要</div><div class="exec-receipt-subtitle">已读取本月主要账户流水，并生成重点消费分类与趋势提醒。</div></div>
-                        <div class="exec-receipt-price">结余 ￥2513.8</div>
-                    </div>
-                    <div class="exec-receipt-route">
-                        <div class="exec-receipt-station"><strong>招商银行储蓄卡</strong><span>统计周期 · 2026-04-01 至 2026-04-30</span></div>
-                        <div class="exec-receipt-arrow">💳</div>
-                        <div class="exec-receipt-station" style="text-align:right"><strong>账单已汇总</strong><span>最近更新 · 今天 20:14</span></div>
-                    </div>
-                    <div class="exec-receipt-grid">
-                        <div class="exec-receipt-item"><div class="exec-receipt-label">本月收入</div><div class="exec-receipt-value">￥6,800.0</div></div>
-                        <div class="exec-receipt-item"><div class="exec-receipt-label">本月支出</div><div class="exec-receipt-value">￥4,286.2</div></div>
-                        <div class="exec-receipt-item"><div class="exec-receipt-label">最高支出类别</div><div class="exec-receipt-value">餐饮 ￥1,126.0</div></div>
-                        <div class="exec-receipt-item"><div class="exec-receipt-label">次高支出类别</div><div class="exec-receipt-value">打车 ￥632.0</div></div>
-                        <div class="exec-receipt-item"><div class="exec-receipt-label">大额提醒</div><div class="exec-receipt-value">医疗缴费 ￥480.0</div></div>
-                        <div class="exec-receipt-item"><div class="exec-receipt-label">智能建议</div><div class="exec-receipt-value">下周餐饮预算控制在 ￥250 内</div></div>
-                    </div>
-                    <div class="exec-receipt-foot"><div class="exec-receipt-note">系统已将"餐饮支出偏高"标记为关注项，后续可联动提醒减少高频外卖消费。</div><div class="exec-receipt-order">账单编号：BILL202604032014</div></div>
                 </div>
             </div>`;
         }

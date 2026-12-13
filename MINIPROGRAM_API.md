@@ -1194,7 +1194,7 @@ SSE 数据体结构:
 {
   "phone": "13800138000",
   "username": "hefengxiyu",
-  "password": "123456"
+  "password": "<用户输入的密码>"
 }
 ```
 
@@ -1208,7 +1208,7 @@ SSE 数据体结构:
 ```json
 {
   "account": "13800138000",
-  "password": "123456"
+  "password": "<用户输入的密码>"
 }
 ```
 
@@ -1262,7 +1262,7 @@ SSE 数据体结构:
 {
   "account": "13800138000",
   "resetCode": "834251",
-  "password": "new-password"
+  "password": "<用户输入的密码>"
 }
 ```
 

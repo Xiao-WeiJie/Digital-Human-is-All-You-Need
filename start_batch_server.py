@@ -11,11 +11,10 @@
 访问地址:
     - 门户首页: http://localhost:8010/
     - 颐和缘页面: http://localhost:8010/yiheyuan.html
-    - 批量视频模式: http://localhost:8010/batch_video.html
+    - 数字人对话: http://localhost:8010/batch_video.html
     - WebRTC实时模式: http://localhost:8010/webrtcapi.html
 """
 
-import os
 import sys
 from pathlib import Path
 
@@ -27,6 +26,7 @@ sys.path.insert(0, str(PROJECT_ROOT / "live_talking_server"))
 def main():
     import argparse
     from digital_human.config import get_default_config
+    from project_config import get_setting
 
     parser = argparse.ArgumentParser(description="Digital Human Batch Video Server")
     parser.add_argument('--host', type=str, default='0.0.0.0', help='Server host')
@@ -34,7 +34,7 @@ def main():
     parser.add_argument('--save-videos', action='store_true',
                         help='保存生成的视频到 output 目录（默认不保存，前端播放后自动删除）')
     parser.add_argument('--motion-seed', type=int, default=10,
-                        help='JoyVASA运动生成随机种子（固定种子可使相同输入生成相同表情，默认不固定）')
+                        help='JoyVASA 运动生成随机种子（默认 10）')
     parser.add_argument('--mock-mode', action='store_true',
                         help='启用 Mock 测试模式（使用固定回复和预设视频）')
     parser.add_argument('--terminal-tts-mode', action='store_true',
@@ -68,8 +68,10 @@ def main():
         print("  访问地址:")
         print(f"    - 门户首页: http://localhost:{args.port}/")
         print(f"    - 颐和缘页面: http://localhost:{args.port}/yiheyuan.html")
-        print(f"    - 批量视频模式: http://localhost:{args.port}/batch_video.html")
+        print(f"    - 数字人对话: http://localhost:{args.port}/batch_video.html")
         print(f"    - WebRTC实时模式: http://localhost:{args.port}/webrtcapi.html")
+        booking = "由外部管理" if get_setting("START_BOOKING_BACKEND", "1") == "0" else "随主服务启动"
+        print(f"    - 订票 Agent 后端: {booking}")
         print()
         print("  环境要求:")
         print("    - DASHSCOPE_API_KEY (用于LLM)")

@@ -3,12 +3,19 @@
 按空格键暂停并分析当前画面，再按空格恢复实时画面
 """
 
+import sys
+
 import numpy as np
 import cv2
 from PIL import Image, ImageDraw, ImageFont
 from pathlib import Path
 from typing import Dict
 from datetime import datetime
+
+# 兼容直接执行 python tongue_diagnosis/realtime.py。
+_ROOT = str(Path(__file__).resolve().parents[1])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
 
 from digital_human import TongueDetectionError, get_tongue_adapter
 

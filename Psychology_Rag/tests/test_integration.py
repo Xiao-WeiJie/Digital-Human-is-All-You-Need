@@ -10,7 +10,8 @@ PsyMind 集成测试套件（需要 DASHSCOPE_API_KEY）
 
 运行方法：
   # Windows PowerShell:
-  $env:DASHSCOPE_API_KEY="your_key"; python tests/test_integration.py
+  # 先通过测试环境注入 DASHSCOPE_API_KEY。联网测试可能产生费用。
+  python tests/test_integration.py
   # 或用 pytest：
   pytest tests/test_integration.py -v -s
 """

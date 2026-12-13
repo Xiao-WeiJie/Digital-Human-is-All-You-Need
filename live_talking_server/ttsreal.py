@@ -47,6 +47,9 @@ if TYPE_CHECKING:
     from basereal import BaseReal
 
 from logger import logger
+from project_config import require_setting
+
+
 class State(Enum):
     RUNNING=0
     PAUSE=1
@@ -467,9 +470,9 @@ _ACTION = "TextToStreamAudio"
 class TencentTTS(BaseTTS):
     def __init__(self, opt, parent):
         super().__init__(opt,parent)
-        self.appid = os.getenv("TENCENT_APPID")
-        self.secret_key = os.getenv("TENCENT_SECRET_KEY")
-        self.secret_id = os.getenv("TENCENT_SECRET_ID")
+        self.appid = require_setting("TENCENT_APPID")
+        self.secret_key = require_setting("TENCENT_SECRET_KEY")
+        self.secret_id = require_setting("TENCENT_SECRET_ID")
         self.voice_type = int(opt.REF_FILE)
         self.codec = "pcm"
         self.sample_rate = 16000
@@ -591,8 +594,8 @@ class DoubaoTTS(BaseTTS):
     def __init__(self, opt, parent):
         super().__init__(opt, parent)
         # 从配置中读取火山引擎参数
-        self.appid = os.getenv("DOUBAO_APPID")
-        self.token = os.getenv("DOUBAO_TOKEN")
+        self.appid = require_setting("DOUBAO_APPID")
+        self.token = require_setting("DOUBAO_TOKEN")
         _cluster = 'volcano_tts'
         _host = "openspeech.bytedance.com"
         self.api_url = f"wss://{_host}/api/v1/tts/ws_binary"
@@ -600,7 +603,7 @@ class DoubaoTTS(BaseTTS):
         self.request_json = {
             "app": {
                 "appid": self.appid,
-                "token": "access_token",
+                "token": self.token,
                 "cluster": _cluster
             },
             "user": {
@@ -993,8 +996,8 @@ class AzureTTS(BaseTTS):
         super().__init__(opt,parent)
         self.audio_buffer = b''
         voicename = self.opt.REF_FILE   # 比如"zh-CN-XiaoxiaoMultilingualNeural"
-        speech_key = os.getenv("AZURE_SPEECH_KEY")
-        tts_region = os.getenv("AZURE_TTS_REGION")
+        speech_key = require_setting("AZURE_SPEECH_KEY")
+        tts_region = require_setting("AZURE_TTS_REGION")
         speech_endpoint = f"wss://{tts_region}.tts.speech.microsoft.com/cognitiveservices/websocket/v2"
         speech_config = speechsdk.SpeechConfig(subscription=speech_key,endpoint=speech_endpoint)
         speech_config.speech_synthesis_voice_name = voicename

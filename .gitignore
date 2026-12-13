@@ -30,5 +30,30 @@ livetalking.log
 *.tar.xz
 *.pth
 
+# Track the project's own launch and diagnostic scripts.
+!/scripts/
+.env
+.env.*
+!.env.example
+*.env
+*.pem
+*.key
+*.swp
+*.swo
+*.bak*
+*.old
+*.pid
+.pytest_cache/
+.ruff_cache/
+.venv/
+node_modules/
+live_talking_server/web/backend/dist/
+.codex-test-artifacts/
+runtime_data/
+frp_*/frpc.toml
+frp_*/frpc.out
+/web.tar.gz
 
-
+# Per-user IDE and assistant permissions
+.idea/
+**/.claude/settings.local.json

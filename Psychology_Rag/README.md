@@ -131,16 +131,17 @@ SQLite    Chroma         Chroma            db/
 ### 1. 安装依赖
 
 ```bash
-cd psymind
-pip install -r requirements.txt
+cd Psychology_Rag
+python -m pip install -r requirements.txt
 ```
 
-### 2. 配置环境变量
+### 2. 配置 DashScope
 
-```bash
-# 从 https://dashscope.console.aliyun.com/ 获取
-export DASHSCOPE_API_KEY="sk-your-dashscope-api-key"
-```
+从 [DashScope 控制台](https://dashscope.console.aliyun.com/) 获取凭据。通过服务环境注入 `DASHSCOPE_API_KEY`，或将 `YIHEYUAN_ENV_FILE` 指向仓库外仅服务账户可读的配置文件（权限 `0600`）。环境变量优先。
+
+请勿将密钥写入源码、文档、启动参数或终端历史。更换密钥后重新启动使用它的服务。
+
+`python tests/test_unit.py` 可离线运行。联网测试仅在显式设置 `DASHSCOPE_API_KEY` 环境变量后才会调用外部 API，可能产生费用。
 
 ### 3. 运行
 

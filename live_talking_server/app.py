@@ -23,7 +23,6 @@ sys.path.insert(0, str(Path(__file__).parent))
 import torch.multiprocessing as mp
 from aiohttp import web
 import aiohttp
-from miniapp_gateway import register_miniapp_gateway_routes
 
 if not hasattr(web, "AppKey"):
     class _CompatAppKey(str):
@@ -52,6 +51,10 @@ from digital_human.config import (
     DigitalHumanConfig
 )
 
+from live_talking_server.booking_process import booking_process
+from live_talking_server.miniapp_gateway import register_miniapp_gateway_routes
+from live_talking_server.public_assets import register_public_assets
+
 # 全局状态
 nerfreals: Dict[int, BaseReal] = {}
 pcs = set()
@@ -75,6 +78,28 @@ MOCK_RESPONSES = [
 ]
 
 WEB_DIR = Path(__file__).parent / "web"
+
+JSON_ENDPOINTS = {
+    "/offer",
+    "/human",
+    "/humanaudio",
+    "/interrupt_talk",
+    "/is_speaking",
+    "/list_avatars",
+    "/switch_avatar",
+}
+
+
+def _expects_json_response(request) -> bool:
+    return request.path.startswith("/api/") or request.path in JSON_ENDPOINTS
+
+
+def _json_error_response(message: str, status: int = 500, code: int = -1):
+    return web.json_response(
+        {"code": code, "msg": message},
+        status=status,
+        dumps=lambda data: json.dumps(data, ensure_ascii=False),
+    )
 
 
 def randN(N) -> int:
@@ -607,6 +632,22 @@ async def get_mock_config(request):
                 "videos": mock_videos
             }
         }),
+        )
+
+
+async def serve_runtime_config(request):
+    """Expose browser runtime configuration from digital_human.config."""
+    global app_config
+
+    config = app_config or get_default_config()
+    payload = {
+        "apiBaseUrl": (getattr(config, "public_api_base_url", "") or "").rstrip("/"),
+    }
+    script = "window.DIGITAL_HUMAN_RUNTIME_CONFIG = " + json.dumps(payload, ensure_ascii=False) + ";"
+    return web.Response(
+        content_type="application/javascript",
+        headers={"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0"},
+        text=script,
     )
 
 
@@ -877,6 +918,8 @@ async def delete_video(request):
 
 def _serve_web_page(filename: str) -> web.FileResponse:
     """Serve a page from the bundled web directory."""
+    if Path(filename).name != filename:
+        raise web.HTTPBadRequest(text=f"Invalid page name: {filename}")
     page_path = WEB_DIR / filename
     if not page_path.exists():
         raise web.HTTPNotFound(text=f"Page not found: {filename}")
@@ -935,9 +978,29 @@ async def html_no_cache_middleware(request, handler):
     return response
 
 
+@web.middleware
+async def api_json_error_middleware(request, handler):
+    try:
+        return await handler(request)
+    except web.HTTPException as exc:
+        if _expects_json_response(request):
+            message = exc.reason or exc.text or f"HTTP {exc.status}"
+            logger.warning("[HTTP] %s %s -> %s %s", request.method, request.path, exc.status, message)
+            return _json_error_response(message, status=exc.status)
+        raise
+    except Exception as exc:
+        if _expects_json_response(request):
+            logger.exception("[HTTP] Unhandled API error: %s %s", request.method, request.path)
+            return _json_error_response("Internal Server Error", status=500)
+        raise
+
+
 def create_app(opt):
     """创建 aiohttp 应用"""
-    appasync = web.Application(client_max_size=1024**2 * 100, middlewares=[html_no_cache_middleware])
+    appasync = web.Application(
+        client_max_size=1024**2 * 100,
+        middlewares=[api_json_error_middleware, html_no_cache_middleware],
+    )
     appasync.on_shutdown.append(on_shutdown)
 
     # WebRTC API 路由
@@ -965,8 +1028,18 @@ def create_app(opt):
     # Mock 模式 API
     appasync.router.add_get("/api/v1/mock/config", get_mock_config)
     appasync.router.add_get("/mock_videos/{filename}", serve_mock_video)
+    appasync.router.add_get("/digital-human-runtime-config.js", serve_runtime_config)
 
+    # Mini app gateway routes
     register_miniapp_gateway_routes(appasync)
+
+    # Optional, authenticated family replies. The main portal remains unchanged.
+    from project_config import get_setting
+    if get_setting("FAMILY_CHAT_ENABLED") == "1":
+        from live_talking_server.family_chat import register_family_chat
+        from live_talking_server.miniapp_gateway import _get_authenticated_user
+
+        register_family_chat(appasync, _get_authenticated_user)
 
     # 静态文件服务
     web_dir = Path(__file__).parent / "web"
@@ -977,12 +1050,13 @@ def create_app(opt):
     appasync.router.add_get("/batch_video.html", serve_batch_video_page)
     appasync.router.add_get("/dashboard.html", serve_legacy_dashboard_page)
     appasync.router.add_get("/webrtcapi.html", serve_legacy_webrtc_page)
-    appasync.router.add_static('/', path=str(web_dir))
 
     # Human_Choice 目录
     human_choice_path = DEFAULT_PATHS["human_choice"]
     if Path(human_choice_path).exists():
         appasync.router.add_static('/human_choice', path=human_choice_path)
+
+    register_public_assets(appasync, web_dir)
 
     # CORS 配置
     cors = aiohttp_cors.setup(appasync, defaults={
@@ -993,7 +1067,8 @@ def create_app(opt):
         )
     })
     for route in list(appasync.router.routes()):
-        cors.add(route)
+        if route.resource.canonical != "/api/v1/family/reply":
+            cors.add(route)
 
     return appasync
 
@@ -1123,10 +1198,12 @@ def run_server(host: str = "0.0.0.0", port: int = 8010, save_videos: bool = Fals
     # 创建应用
     appasync = create_app(opt)
 
+    home_page = getattr(app_config, "web_home_page", "yiheyuan.html") or "yiheyuan.html"
     logger.info(f'Starting server at http://{host}:{port}/')
-    logger.info(f'门户首页: http://{host}:{port}/')
+    logger.info(f'Web home page: http://{host}:{port}/{home_page}')
     logger.info(f'颐和缘页面: http://{host}:{port}/yiheyuan.html')
     logger.info(f'数字人陪伴对话: http://{host}:{port}/batch_video.html')
+    appasync.cleanup_ctx.append(booking_process)
     logger.info(f'兼容旧地址: http://{host}:{port}/webrtcapi.html')
 
     # 运行服务器

@@ -15,7 +15,8 @@ PsyMind 对话质量专项测试
   TC-10  单样本推理响应时间 < 60 秒
 
 运行方法:
-  $env:DASHSCOPE_API_KEY="sk-xxx"; python tests/test_dialogue_quality.py
+  # 先通过测试环境注入 DASHSCOPE_API_KEY。联网测试可能产生费用。
+  python tests/test_dialogue_quality.py
   # 或 pytest:
   pytest tests/test_dialogue_quality.py -v -s
 """

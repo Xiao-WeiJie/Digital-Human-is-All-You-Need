@@ -917,26 +917,16 @@ export class InMemoryTaskService implements TaskService {
         }
       });
 
-      const currentTask = await this.loadTask(taskId);
-      const autoSelectedCandidate = pickAutoSelectedCandidate(candidates);
-
-      if (!autoSelectedCandidate) {
-        return;
+      if (candidates.length > 0) {
+        await this.transition(taskId, AgentTaskStatus.AWAITING_CANDIDATE_CONFIRMATION, {
+          eventMessage: "候选车次已就绪，等待用户确认",
+          eventPayload: {
+            candidateCount: candidates.length,
+            autoConfirmed: false
+          },
+          requiresAck: true
+        });
       }
-
-      await this.confirmCandidate(
-        taskId,
-        {
-          idempotencyKey: `auto_confirm_candidate_${randomUUID()}`,
-          candidateTrainNo: autoSelectedCandidate.trainNo,
-          seatType: pickAutoSelectedSeatType(currentTask.intent, autoSelectedCandidate),
-          allowWaitlist: currentTask.intent.allowWaitlist
-        },
-        currentTask.userId,
-        {
-          autoConfirmed: true
-        }
-      );
       return;
     }
 

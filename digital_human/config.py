@@ -5,14 +5,16 @@ Digital Human 配置模块
 提供统一配置管理，所有配置项都从此模块读取
 """
 
-import os
 import json
+import os
+
+from project_config import get_setting
 from pathlib import Path
 from dataclasses import dataclass, field
 from typing import Optional, Dict, Any
 
 # 项目根目录
-PROJECT_ROOT = Path(__file__).parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 # 导入情感配置
 from .emotion_config import EmotionExpressionConfig, get_emotion_config
@@ -123,7 +125,7 @@ class GPTSoVITSConfig:
     default_tts: str = "gpt-sovits"
 
     # 全局回退参考音频（当数字人没有配置时使用）
-    ref_audio: str = "/root/autodl-tmp/qys.wav"
+    ref_audio: str = str(PROJECT_ROOT / "qys.wav")
     ref_text: str = "清晨推开窗，就能闻到风里带着的青草香，楼下的花园里开着各色的花儿。"
 
     # TTS 采样参数（影响情感丰富度）
@@ -167,16 +169,11 @@ class SenseVoiceConfig:
 @dataclass
 class DashScopeConfig:
     """阿里云 DashScope 配置"""
-    api_key: str = "sk-5fcb24ad41b54421bb5ac93feea21cf6"
+    api_key: str = field(default_factory=lambda: get_setting("DASHSCOPE_API_KEY"), repr=False)
     base_url: str = "https://dashscope.aliyuncs.com/compatible-mode/v1"
-    model_name: str = "qwen-turbo"
+    model_name: str = "qwen-plus"
     max_tokens: int = 500
     temperature: float = 0.7
-
-    def __post_init__(self):
-        env_key = os.getenv("DASHSCOPE_API_KEY")
-        if env_key:
-            self.api_key = env_key
 
 
 @dataclass
@@ -368,6 +365,10 @@ class DigitalHumanConfig:
     # 服务配置
     host: str = "0.0.0.0"
     port: int = 8010
+    # Public base URL used by browser-side API calls. Leave empty to use same-origin URLs.
+    public_api_base_url: str = ""
+    # Web home page. The Python server hosts the portal and dialogue UI; booking startup is controlled by START_BOOKING_BACKEND.
+    web_home_page: str = "yiheyuan.html"
 
     # 功能开关
     use_asr: bool = True  # 启用 ASR 语音识别
@@ -394,6 +395,10 @@ class DigitalHumanConfig:
         env_terminal_avatar = os.getenv("TERMINAL_TTS_AVATAR")
         if env_terminal_avatar:
             self.terminal_tts_avatar = env_terminal_avatar
+
+        env_public_api_base = os.getenv("DIGITAL_HUMAN_PUBLIC_API_BASE_URL")
+        if env_public_api_base is not None:
+            self.public_api_base_url = env_public_api_base.rstrip("/")
 
 
 def get_default_config() -> DigitalHumanConfig:

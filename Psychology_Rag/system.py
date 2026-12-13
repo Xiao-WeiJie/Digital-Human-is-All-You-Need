@@ -38,7 +38,7 @@ from langchain_core.messages import SystemMessage
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 
 from config.settings import (
-    DASHSCOPE_API_KEY,
+    require_dashscope_key,
     DASHSCOPE_BASE_URL,
     LLM_MODEL_NAME,
     EMBEDDING_MODEL_NAME,
@@ -103,7 +103,7 @@ def _resolve_assistant_name(avatar_id: str = "human_1") -> str:
 def _init_llm(temperature: float = LLM_TEMPERATURE) -> ChatOpenAI:
     return ChatOpenAI(
         model=LLM_MODEL_NAME,
-        openai_api_key=DASHSCOPE_API_KEY,
+        openai_api_key=require_dashscope_key(),
         openai_api_base=DASHSCOPE_BASE_URL,
         temperature=temperature,
         max_tokens=LLM_MAX_TOKENS,
@@ -113,7 +113,7 @@ def _init_llm(temperature: float = LLM_TEMPERATURE) -> ChatOpenAI:
 def _init_embeddings() -> OpenAIEmbeddings:
     return OpenAIEmbeddings(
         model=EMBEDDING_MODEL_NAME,
-        openai_api_key=DASHSCOPE_API_KEY,
+        openai_api_key=require_dashscope_key(),
         openai_api_base=DASHSCOPE_BASE_URL,
         check_embedding_ctx_length=False
     )

@@ -203,7 +203,7 @@ class GPTSoVITSTTS:
             raise
 
         if response.status_code != 200:
-            logger.error(f"[GPT-SoVITS] Error response: {response.text[:500]}")
+            logger.error("GPT-SoVITS response status: %s", response.status_code)
             raise RuntimeError(f"GPT-SoVITS error: {response.text}")
 
         # 直接获取响应内容
@@ -662,6 +662,12 @@ class DigitalHumanBatchPipeline:
         config: DigitalHumanConfig = None
     ):
         self.config = config or get_default_config()
+        if dashscope_api_key:
+            from dataclasses import replace
+
+            self.config = replace(
+                self.config, dashscope=replace(self.config.dashscope, api_key=dashscope_api_key)
+            )
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -848,7 +854,7 @@ class DigitalHumanBatchPipeline:
                 logger.info("[Pipeline] Step 1: ASR recognition...")
                 user_text = await self._asr_recognize(user_audio_path)
                 metrics['asr_time'] = time.time() - t1
-                logger.info(f"[Pipeline] ASR: {metrics['asr_time']:.2f}s, text: {user_text}")
+                logger.info(f"[Pipeline] ASR: {metrics['asr_time']:.2f}s")
 
             if not user_text:
                 return PipelineResult(
@@ -982,25 +988,28 @@ class DigitalHumanBatchPipeline:
         try:
             from openai import AsyncOpenAI
 
-            client = AsyncOpenAI(
+            if not self.config.dashscope.api_key:
+                logger.warning("DASHSCOPE_API_KEY is not configured")
+                return "抱歉，我现在无法回复。"
+
+            async with AsyncOpenAI(
                 api_key=self.config.dashscope.api_key,
                 base_url=self.config.dashscope.base_url
-            )
-
-            response = await client.chat.completions.create(
-                model=self.config.dashscope.model_name,
-                messages=[
-                    {"role": "system", "content": "你是一个友好、专业的心理健康助手。请用简洁、温暖的语言回复用户。"},
-                    {"role": "user", "content": user_text}
-                ],
-                max_tokens=self.config.dashscope.max_tokens,
-                temperature=self.config.dashscope.temperature
-            )
+            ) as client:
+                response = await client.chat.completions.create(
+                    model=self.config.dashscope.model_name,
+                    messages=[
+                        {"role": "system", "content": "你是一个友好、专业的心理健康助手。请用简洁、温暖的语言回复用户。"},
+                        {"role": "user", "content": user_text}
+                    ],
+                    max_tokens=self.config.dashscope.max_tokens,
+                    temperature=self.config.dashscope.temperature
+                )
 
             return response.choices[0].message.content
 
         except Exception as e:
-            logger.error(f"LLM error: {e}")
+            logger.error("LLM request failed (%s)", type(e).__name__)
             return f"抱歉，我现在无法回复。您说的是：{user_text}"
 
     async def _tts_generate(self, text: str, emotion: str = "default") -> Tuple[str, float]:

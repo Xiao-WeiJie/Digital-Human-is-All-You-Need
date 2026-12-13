@@ -6,7 +6,7 @@ PsyMind — 心理健康科普 RAG 对话系统
 入口文件：启动交互式命令行对话。
 
 使用方式:
-  1. 设置环境变量: export DASHSCOPE_API_KEY="sk-your-key"
+  1. 按 README 说明，通过服务环境或受限配置文件提供 DASHSCOPE_API_KEY。
   2. 运行: python main.py
 
 输入 'quit' 或 'exit' 退出 | 输入 'debug' 查看调试信息

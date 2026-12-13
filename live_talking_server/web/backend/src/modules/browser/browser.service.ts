@@ -1,4 +1,7 @@
-﻿import { chromium, type Browser, type BrowserContext, type Locator, type Page } from "playwright";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+import { chromium, type Browser, type BrowserContext, type Locator, type Page } from "playwright";
 
 import { ErrorCode } from "../../shared/errors/error-codes";
 import { type ID } from "../../shared/types/common";
@@ -28,6 +31,21 @@ const HIGH_SPEED_STATION_OVERRIDES: Record<string, string[]> = {
   资阳: ["资阳北"],
   洛阳: ["洛阳龙门"]
 };
+
+const STATION_NAMES = (() => {
+  const candidates = [process.env.STATION_DB_PATH, resolve(process.cwd(), "../../station_name.js")]
+    .filter((value): value is string => Boolean(value));
+  for (const candidate of candidates) {
+    try {
+      const source = readFileSync(candidate, "utf8");
+      const match = source.match(/var station_names\s*=\s*'([^']+)'/);
+      if (match?.[1]) return match[1];
+    } catch {
+      continue;
+    }
+  }
+  return "";
+})();
 
 const FROM_STATION_INPUT_SELECTOR = "#fromStationText";
 const TO_STATION_INPUT_SELECTOR = "#toStationText";
@@ -72,134 +90,6 @@ type ResolvedStation = {
 };
 
 const NOOP_PROGRESS_REPORTER: BrowserProgressReporter = () => undefined;
-type StationCatalogEntry = {
-  stationName: string;
-  stationCode: string;
-  pinyin: string;
-  shortPinyin: string;
-};
-
-let stationCatalogCache: StationCatalogEntry[] | null = null;
-let stationCatalogPromise: Promise<StationCatalogEntry[]> | null = null;
-
-function parseStationCatalog(source: string): StationCatalogEntry[] {
-  const matched = source.match(/station_names\s*=\s*'([^']+)'/u);
-  const stationNames = matched?.[1] ?? source;
-
-  return stationNames
-    .split("@")
-    .filter(Boolean)
-    .map((entry) => {
-      const fields = entry.split("|");
-      return {
-        stationName: (fields[1] ?? "").replace(/\s+/g, ""),
-        stationCode: (fields[2] ?? "").trim(),
-        pinyin: (fields[3] ?? "").replace(/\s+/g, "").toLowerCase(),
-        shortPinyin: (fields[4] ?? "").replace(/\s+/g, "").toLowerCase()
-      };
-    })
-    .filter((entry) => entry.stationName && entry.stationCode);
-}
-
-function pickResolvedStation(
-  entries: StationCatalogEntry[],
-  targetCities: string[]
-): ResolvedStation | null {
-  const normalizedTargets = targetCities.map((city) => city.replace(/\s+/g, "").toLowerCase());
-  const exactMatches: Array<{ stationName: string; stationCode: string; matchedTarget: string }> = [];
-  const fuzzyMatches: Array<{
-    stationName: string;
-    stationCode: string;
-    matchedTarget: string;
-    score: number;
-  }> = [];
-
-  for (const entry of entries) {
-    for (const normalizedTarget of normalizedTargets) {
-      if (
-        entry.stationName.toLowerCase() === normalizedTarget ||
-        entry.pinyin === normalizedTarget ||
-        entry.shortPinyin === normalizedTarget
-      ) {
-        exactMatches.push({
-          stationName: entry.stationName,
-          stationCode: entry.stationCode,
-          matchedTarget: normalizedTarget
-        });
-        continue;
-      }
-
-      if (entry.stationName.toLowerCase().startsWith(normalizedTarget)) {
-        const suffixLength = entry.stationName.length - normalizedTarget.length;
-        fuzzyMatches.push({
-          stationName: entry.stationName,
-          stationCode: entry.stationCode,
-          matchedTarget: normalizedTarget,
-          score: 500 - suffixLength
-        });
-        continue;
-      }
-
-      if (entry.stationName.toLowerCase().includes(normalizedTarget)) {
-        fuzzyMatches.push({
-          stationName: entry.stationName,
-          stationCode: entry.stationCode,
-          matchedTarget: normalizedTarget,
-          score: 300 - entry.stationName.length
-        });
-      }
-    }
-  }
-
-  if (exactMatches.length > 0) {
-    const bestExact = exactMatches.sort((left, right) => left.stationName.length - right.stationName.length)[0];
-    return {
-      stationName: bestExact.stationName,
-      stationCode: bestExact.stationCode,
-      matchedTarget: bestExact.matchedTarget
-    };
-  }
-
-  if (fuzzyMatches.length > 0) {
-    const bestFuzzy = fuzzyMatches.sort((left, right) => right.score - left.score)[0];
-    return {
-      stationName: bestFuzzy.stationName,
-      stationCode: bestFuzzy.stationCode,
-      matchedTarget: bestFuzzy.matchedTarget
-    };
-  }
-
-  return null;
-}
-
-async function loadStationCatalog(): Promise<StationCatalogEntry[]> {
-  if (stationCatalogCache) {
-    return stationCatalogCache;
-  }
-
-  if (!stationCatalogPromise) {
-    stationCatalogPromise = fetch("https://kyfw.12306.cn/otn/resources/js/framework/station_name.js")
-      .then(async (response) => {
-        if (!response.ok) {
-          throw new Error(`station_name.js request failed: ${response.status}`);
-        }
-
-        const source = await response.text();
-        const entries = parseStationCatalog(source);
-        stationCatalogCache = entries;
-        return entries;
-      })
-      .catch(() => {
-        stationCatalogCache = [];
-        return [];
-      })
-      .finally(() => {
-        stationCatalogPromise = null;
-      });
-  }
-
-  return stationCatalogPromise;
-}
 
 function getErrorMessage(error: unknown): string {
   if (error instanceof Error) {
@@ -509,24 +399,36 @@ async function clickCitySuggestion(page: Page, targetCities: string[]): Promise<
   return false;
 }
 
-async function resolveStation(page: Page, targetCities: string[]): Promise<ResolvedStation | null> {
-  const pageStationSource = await page
-    .evaluate(() => {
-      const stationNames = (globalThis as { station_names?: string }).station_names;
-      return typeof stationNames === "string" ? stationNames : "";
-    })
-    .catch(() => "");
-
-  const pageResolved = pageStationSource
-    ? pickResolvedStation(parseStationCatalog(pageStationSource), targetCities)
-    : null;
-  if (pageResolved) {
-    return pageResolved;
+async function resolveStation(_page: Page, targetCities: string[]): Promise<ResolvedStation | null> {
+  if (!STATION_NAMES) return null;
+  const targets = targetCities.map((city) => city.replace(/\s+/g, "").toLowerCase());
+  const exact: ResolvedStation[] = [];
+  const fuzzy: Array<ResolvedStation & { score: number }> = [];
+  for (const entry of STATION_NAMES.split("@").filter(Boolean)) {
+    const fields = entry.split("|");
+    const stationName = (fields[1] ?? "").replace(/\s+/g, "");
+    const stationCode = (fields[2] ?? "").trim();
+    const pinyin = (fields[3] ?? "").replace(/\s+/g, "").toLowerCase();
+    const shortPinyin = (fields[4] ?? "").replace(/\s+/g, "").toLowerCase();
+    if (!stationName || !stationCode) continue;
+    for (const target of targets) {
+      if (stationName.toLowerCase() === target || pinyin === target || shortPinyin === target) {
+        exact.push({ stationName, stationCode, matchedTarget: target });
+      } else if (stationName.toLowerCase().startsWith(target)) {
+        fuzzy.push({ stationName, stationCode, matchedTarget: target, score: 500 - (stationName.length - target.length) });
+      } else if (stationName.toLowerCase().includes(target)) {
+        fuzzy.push({ stationName, stationCode, matchedTarget: target, score: 300 - stationName.length });
+      }
+    }
   }
-
-  const catalog = await loadStationCatalog();
-  return pickResolvedStation(catalog, targetCities);
+  if (exact.length) return exact.sort((left, right) => left.stationName.length - right.stationName.length)[0];
+  if (fuzzy.length) {
+    const best = fuzzy.sort((left, right) => right.score - left.score)[0];
+    return { stationName: best.stationName, stationCode: best.stationCode, matchedTarget: best.matchedTarget };
+  }
+  return null;
 }
+
 async function applyStationFallback(
   page: Page,
   inputSelector: string,
@@ -629,14 +531,10 @@ async function fillStationField(
       hiddenCode = normalizeText(
         await page.locator(hiddenCodeSelector).first().inputValue().catch(() => null)
       );
-
-      if (!hiddenCode || !visibleValue) {
-        return true;
-      }
     }
   }
 
-  return Boolean(visibleValue);
+  return Boolean(hiddenCode) && Boolean(visibleValue);
 }
 
 async function fillTravelDate(page: Page, travelDate: string | null): Promise<boolean> {

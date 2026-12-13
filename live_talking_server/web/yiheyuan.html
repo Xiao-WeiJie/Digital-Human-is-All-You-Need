@@ -158,7 +158,7 @@
     box-shadow: 0 4px 16px rgba(196,113,74,0.3);
   }
   .btn-primary:hover {
-    background: linear-gradient(135deg, #7a9e87, #c4714a);
+    background: linear-gradient(135deg, #a66b4a, #c4714a);
     transform: translateY(-2px);
     box-shadow: 0 8px 28px rgba(196,113,74,0.45);
   }
@@ -172,6 +172,29 @@
     border-color: var(--sage-light);
     box-shadow: 0 4px 16px rgba(196,113,74,0.15);
     transform: translateY(-2px);
+  }
+  .btn-alert {
+    width: calc(100% - 40px);
+    margin: 12px 20px 12px;
+    padding: 16px 24px;
+    font-size: 15px;
+    background: #fde2e4;
+    color: #8b1f24;
+    border: 1px solid #f5c2c7;
+    box-shadow: 0 10px 22px rgba(245, 194, 199, 0.24);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+  }
+  .btn-alert:hover {
+    background: #f8d0d5;
+    transform: translateY(-2px);
+  }
+  .btn-alert.pulse {
+    animation: pulse-red 1s ease-in-out infinite;
+  }
+  @keyframes pulse-red {
+    0% { transform: translateY(0) scale(1); box-shadow: 0 0 0 0 rgba(248, 191, 196, 0.6); }
+    50% { transform: translateY(-3px) scale(1.02); box-shadow: 0 0 0 16px rgba(248, 191, 196, 0); }
+    100% { transform: translateY(0) scale(1); box-shadow: 0 0 0 0 rgba(248, 191, 196, 0); }
   }
   .btn-dw {
     background: linear-gradient(135deg, #4a7ec4, #e8a07a);
@@ -244,82 +267,6 @@
     text-align: center;
   }
   
-  /* Search Box */
-  .search-box {
-    max-width: 600px;
-    margin: 0 auto 32px;
-    position: relative;
-  }
-  .search-input {
-    width: 100%;
-    padding: 16px 60px 16px 20px;
-    border: 1px solid rgba(196,113,74,0.1);
-    border-radius: 25px;
-    font-size: 14px;
-    transition: all 0.2s;
-  }
-  .search-input:focus {
-    outline: none;
-    border-color: #c4714a;
-    box-shadow: 0 0 0 3px rgba(196,113,74,0.1);
-  }
-  .search-btn {
-    position: absolute;
-    right: 4px;
-    top: 50%;
-    transform: translateY(-50%);
-    padding: 12px 20px;
-    border: none;
-    border-radius: 20px;
-    background: linear-gradient(135deg, #c4714a, #e8a07a);
-    color: white;
-    font-size: 14px;
-    cursor: pointer;
-    transition: all 0.3s;
-  }
-  .search-btn:hover {
-    background: linear-gradient(135deg, #7a9e87, #c4714a);
-    transform: translateY(-50%) scale(1.05);
-  }
-
-  /* Category Filter */
-  .category-filter {
-    display: flex;
-    gap: 8px;
-    justify-content: center;
-    margin-bottom: 40px;
-    flex-wrap: wrap;
-  }
-  .category-btn {
-    padding: 8px 20px;
-    border: 1px solid rgba(196,113,74,0.1);
-    border-radius: 20px;
-    background: white;
-    color: var(--text-mid);
-    cursor: pointer;
-    transition: all 0.2s;
-    position: relative; overflow: hidden;
-  }
-  .category-btn::before {
-    content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(196,113,74,0.08), transparent);
-    transition: left 0.4s;
-  }
-  .category-btn:hover::before {
-    left: 100%;
-  }
-  .category-btn:hover {
-    background: var(--cream2);
-    color: var(--terracotta);
-    transform: translateY(-1px);
-  }
-  .category-btn.active {
-    background: linear-gradient(135deg, #c4714a, #e8a07a);
-    color: white;
-    border-color: var(--terracotta);
-    box-shadow: 0 4px 16px rgba(196,113,74,0.3);
-  }
-
   /* Brief List */
   .brief-list {
     max-width: 1200px;
@@ -645,6 +592,159 @@
     .home-cta { padding: 60px 20px; }
   }
 
+  /* Modal Styles */
+  .modal-overlay {
+    display: none;
+    position: fixed !important;
+    inset: 0;
+    background: rgba(44, 36, 32, 0.7);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.2s ease both;
+  }
+  .modal-overlay.show,
+  .modal-overlay.open {
+    display: flex !important;
+  }
+  .modal-content {
+    background: white;
+    border-radius: var(--r-lg);
+    box-shadow: 0 20px 60px rgba(44, 36, 32, 0.25);
+    width: 90%;
+    max-width: 420px;
+    overflow: hidden;
+    animation: slideUp 0.3s ease both;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .modal-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--cream2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-header h3 {
+    font-family: var(--font-serif);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-dark);
+  }
+  .modal-close {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: var(--cream2);
+    border-radius: 8px;
+    font-size: 18px;
+    color: var(--text-mid);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .modal-close:hover {
+    background: var(--cream3);
+    color: var(--text-dark);
+  }
+  .modal-body {
+    padding: 24px;
+  }
+  .modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--cream2);
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+  }
+  .form-group {
+    margin-bottom: 20px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-mid);
+    margin-bottom: 8px;
+  }
+  .form-group input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1.5px solid var(--cream3);
+    border-radius: var(--r-sm);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    color: var(--text-dark);
+    transition: all 0.2s;
+    outline: none;
+  }
+  .form-group input:focus {
+    border-color: var(--terracotta);
+    box-shadow: 0 0 0 3px rgba(196, 113, 74, 0.08);
+  }
+  .form-group input::placeholder {
+    color: var(--text-light);
+  }
+  .login-helper-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: -4px;
+    margin-bottom: 8px;
+  }
+  .modal-helper-link {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: #6b3f2d;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .modal-helper-link:hover {
+    color: #5a3126;
+  }
+  .mode-options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .mode-card {
+    padding: 20px;
+    border: 2px solid var(--cream3);
+    border-radius: var(--r-md);
+    cursor: pointer;
+    transition: all 0.3s;
+    text-align: center;
+  }
+  .mode-card:hover {
+    border-color: var(--terracotta);
+    background: rgba(196, 113, 74, 0.04);
+    transform: translateY(-2px);
+  }
+  .mode-icon {
+    font-size: 40px;
+    margin-bottom: 12px;
+  }
+  .mode-card h4 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 6px;
+  }
+  .mode-card p {
+    font-size: 12px;
+    color: var(--text-light);
+    line-height: 1.5;
+  }
+
   /* Animations */
   .fade-in { animation: fadeIn 0.5s ease both; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
@@ -967,6 +1067,458 @@
   transition: background .2s;
 }
 .send-btn:hover { background: var(--warm-dk); }
+
+/* Voice Input Mode */
+.chat-input-row.voice-mode {
+  justify-content: center;
+  padding: 20px;
+  background: linear-gradient(180deg, var(--cream) 0%, var(--cream2) 100%);
+}
+.chat-input-row.voice-mode .chat-input,
+.chat-input-row.voice-mode .send-btn {
+  display: none;
+}
+.chat-input-row.voice-mode .mic-btn {
+  width: 120px;
+  height: 120px;
+  font-size: 0;
+  position: relative;
+  background: var(--cream);
+  border: 3px solid var(--terracotta);
+  box-shadow: 0 8px 32px rgba(196, 113, 74, 0.2);
+}
+.chat-input-row.voice-mode .mic-btn::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--terracotta);
+}
+.chat-input-row.voice-mode .mic-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 12px 40px rgba(196, 113, 74, 0.3);
+}
+.chat-input-row.voice-mode .mic-btn.recording {
+  animation: pulse-ring 1.5s ease-out infinite;
+}
+.chat-input-row.voice-mode .mic-btn.recording::before {
+  animation: pulse-dot 1s ease-in-out infinite;
+}
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(196, 113, 74, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 20px rgba(196, 113, 74, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(196, 113, 74, 0);
+  }
+}
+@keyframes pulse-dot {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.2);
+  }
+}
+.voice-hint {
+  display: none;
+  text-align: center;
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--text-mid);
+}
+.chat-input-row.voice-mode + .voice-hint {
+  display: block;
+}
+
+#page-message {
+  display: none;
+  min-height: calc(100dvh - var(--nav-h));
+  padding: calc(var(--nav-h) + 24px) 32px 32px;
+  background: var(--cream2);
+.}
+#page-message.active { display: block; }
+
+.message-chat {
+  position: relative;
+  background: linear-gradient(180deg, #ffffff, #fdfaf6);
+  border-radius: 22px;
+  padding: 14px;
+  box-shadow: 0 14px 34px rgba(196,113,74,0.075);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  /* reverted to a taller chat card so content has more room */
+  max-height: calc(100vh - 220px);
+  min-height: 460px;
+  width: 100%;
+  overflow-y: auto;
+}
+.message-chat::before {
+  content: '';
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgba(196,113,74,0.08);
+  opacity: 0.28;
+  pointer-events: none;
+}
+.message-chat::-webkit-scrollbar {
+  width: 10px;
+}
+.message-chat::-webkit-scrollbar-track {
+  background: rgba(196,113,74,0.05);
+  border-radius: 999px;
+}
+.message-chat::-webkit-scrollbar-thumb {
+  background: rgba(196,113,74,0.2);
+  border-radius: 999px;
+}
+.message-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 360px);
+  gap: 18px;
+  align-items: start;
+}
+.message-right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.page-title { font-size: 26px; font-weight: 700; color: var(--ink); margin-bottom: 18px; }
+.page-subtitle { font-size: 14px; color: var(--ink3); max-width: 640px; }
+.message-summary-card {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  background: linear-gradient(180deg, #fffdf8, #f7f0e8);
+  border: 1px solid rgba(196,113,74,0.12);
+  border-radius: 22px;
+  padding: 14px;
+  box-shadow: 0 12px 30px rgba(196,113,74,0.07);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: calc(100vh - 260px);
+  overflow-y: auto;
+}
+.message-summary-card h4 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.message-summary-card p {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--ink3);
+}
+.message-summary-card .summary-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: rgba(122,158,135,0.12);
+  color: var(--sage);
+  font-weight: 700;
+}
+.message-summary-card .summary-item {
+  font-size: 13px;
+  color: var(--ink3);
+  line-height: 1.75;
+  padding: 14px 16px;
+  background: rgba(255,255,255,0.75);
+  border-radius: 16px;
+}
+.message-side-card {
+  background: rgba(255,255,255,0.95);
+  border: 1px solid rgba(196,113,74,0.12);
+  border-radius: 22px;
+  padding: 14px;
+  box-shadow: 0 12px 30px rgba(196,113,74,0.07);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: calc(100vh - 260px);
+  overflow-y: auto;
+}
+.message-side-card h4 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.quick-reply {
+  width: 100%;
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(196,113,74,0.14);
+  background: #fffdf8;
+  color: var(--ink);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+.quick-reply:hover {
+  background: rgba(196,113,74,0.08);
+  transform: translateY(-1px);
+}
+
+.message-bubble {
+  max-width: 64%;
+  padding: 8px 12px;
+  line-height: 1.35;
+  border-radius: 14px;
+  position: relative;
+  box-shadow: 0 6px 14px rgba(196,113,74,0.07);
+  font-size: 13px;
+}
+.message-bubble.family {
+  align-self: flex-end;
+  background: linear-gradient(180deg, #f3fbf6, #deeee3);
+  color: var(--sage);
+  border-radius: 22px 22px 8px 22px;
+  border: 1px solid rgba(122,158,135,0.16);
+}
+.message-bubble.family::after {
+  content: '';
+  position: absolute;
+  right: -8px;
+  bottom: 8px;
+  width: 12px;
+  height: 12px;
+  background: #f3fbf6;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(45deg);
+}
+.message-bubble.dh {
+  align-self: flex-start;
+  background: linear-gradient(180deg, #f9f5ef, #fff9f3);
+  color: var(--ink);
+  border-radius: 22px 22px 22px 8px;
+  border: 1px solid rgba(196,113,74,0.12);
+}
+.message-bubble.dh::after {
+  content: '';
+  position: absolute;
+  left: -8px;
+  bottom: 8px;
+  width: 12px;
+  height: 12px;
+  background: #f9f5ef;
+  border-radius: 50% 50% 0 50%;
+  transform: rotate(45deg);
+}
+.message-from {
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: var(--ink2);
+}
+.message-meta {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--ink4);
+}
+.message-input-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 8px;
+  align-items: center;
+  padding: 12px 0 8px;
+  border-top: 1px solid rgba(196,113,74,0.12);
+  width: 100%;
+}
+.message-input-row .mic-btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(135deg, #c4714a, #e8a07a);
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(196,113,74,0.3);
+}
+.message-input-row .mic-btn:hover {
+  background: linear-gradient(135deg, #a66b4a, #c4714a);
+  color: white;
+  transform: scale(1.05);
+  box-shadow: 0 6px 20px rgba(196,113,74,0.4);
+}
+
+/* Voice Input Mode for Message Page - 保持原有高度不变 */
+.message-input-row.voice-mode {
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  padding: 0;
+  min-height: 75px;
+  align-items: center;
+  background: var(--cream);
+  border-radius: 12px;
+}
+.message-input-row.voice-mode .wave-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 100%;
+  flex: 1;
+}
+.message-input-row.voice-mode .wave-bar {
+  width: 4px;
+  height: 20px;
+  background: var(--terracotta);
+  border-radius: 2px;
+  animation: wave 0.6s ease-in-out infinite;
+}
+.message-input-row.voice-mode .wave-bar:nth-child(1) { animation-delay: 0s; }
+.message-input-row.voice-mode .wave-bar:nth-child(2) { animation-delay: 0.1s; }
+.message-input-row.voice-mode .wave-bar:nth-child(3) { animation-delay: 0.2s; }
+.message-input-row.voice-mode .wave-bar:nth-child(4) { animation-delay: 0.3s; }
+.message-input-row.voice-mode .wave-bar:nth-child(5) { animation-delay: 0.4s; }
+.message-input-row.voice-mode .wave-bar:nth-child(6) { animation-delay: 0.5s; }
+.message-input-row.voice-mode .wave-bar:nth-child(7) { animation-delay: 0.6s; }
+.message-input-row.voice-mode .wave-bar:nth-child(8) { animation-delay: 0.7s; }
+.message-input-row.voice-mode .wave-bar:nth-child(9) { animation-delay: 0.8s; }
+.message-input-row.voice-mode .wave-bar:nth-child(10) { animation-delay: 0.9s; }
+
+@keyframes wave {
+  0%, 100% { height: 10px; }
+  50% { height: 45px; }
+}
+.message-input-row.voice-mode .voice-stop-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 24px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #c4714a, #e8a07a);
+  color: white;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 4px 16px rgba(196,113,74,0.3);
+  transition: all 0.3s ease;
+  height: auto;
+  margin-right: 4px;
+}
+.message-input-row.voice-mode .voice-stop-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(196,113,74,0.45);
+}
+.message-input-row.voice-mode .message-input-wrapper,
+.message-input-row.voice-mode .mic-btn {
+  display: none;
+}
+.voice-hint {
+  display: none;
+  text-align: center;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text-mid);
+}
+.message-input-wrapper {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.message-textarea {
+  width: 100%;
+  min-width: 0;
+  height: 75px; /* 1.5x of previous 50px */
+  min-height: 75px;
+  padding: 12px 90px 12px 18px;
+  border-radius: 20px;
+  border: 1.5px solid rgba(196,113,74,0.14);
+  background: #fffdf8;
+  color: var(--ink);
+  resize: none;
+  font-family: inherit;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+.message-send-btn {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 10px 20px;
+  border-radius: 14px;
+  font-size: 13px;
+  height: auto;
+  align-self: auto;
+}
+.message-send-btn:hover {
+  transform: translateY(-50%);
+}
+.message-send-btn:active {
+  transform: translateY(-50%);
+}
+.send-btn, .btn-primary {
+  align-self: flex-end;
+  padding: 14px 24px;
+  border-radius: 18px;
+}
+.message-textarea:focus {
+  border-color: var(--terracotta);
+  outline: none;
+  box-shadow: none; /* remove black/colored focus ring */
+}
+.message-textarea:disabled {
+  opacity: 0.8;
+}
+@media (max-width: 900px) {
+  #page-message { padding: 18px 18px 24px; }
+  .message-page { gap: 16px; }
+  .message-summary-card,
+  .message-right-col {
+    width: 100%;
+    max-width: none;
+  }
+  .message-grid { grid-template-columns: 1fr; gap: 12px; }
+  .message-chat { max-height: calc(100vh - 320px); }
+  .message-bubble { max-width: 100%; }
+
+  /* Narrow-screen input/button alignment */
+  .message-input-row {
+    grid-template-columns: 1fr 78px;
+    gap: 8px;
+    padding: 8px 0 8px;
+  }
+  .message-textarea {
+    height: 44px;
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+  .send-btn, .btn-primary {
+    padding: 8px 12px;
+    height: 44px;
+    align-self: center;
+    border-radius: 12px;
+    font-size: 13px;
+    box-shadow: 0 6px 18px rgba(196,113,74,0.18);
+  }
+  .btn-primary { width: 78px; }
+}
 
 /* PAGE 3: AGENT*/
 #page-agent {
@@ -1324,6 +1876,7 @@
   box-shadow: 0 8px 32px rgba(196,113,74,0.2);
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   overflow: hidden;
 }
 
@@ -1883,6 +2436,86 @@
 }
 .modal-close-btn:hover { background: var(--cream3); }
 
+#profileSaveModal {
+  z-index: 10000;
+}
+.profile-save-modal {
+  width: min(320px, 88vw);
+  text-align: center;
+}
+.profile-save-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  margin: 0 auto 14px;
+  background: linear-gradient(135deg, var(--warm-lt), var(--warm));
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  box-shadow: 0 10px 28px rgba(196,113,74,.28);
+}
+.profile-save-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.profile-save-desc {
+  font-size: 13px;
+  color: var(--ink3);
+  line-height: 1.6;
+  margin-bottom: 18px;
+}
+.profile-save-toast {
+  position: fixed;
+  top: 92px;
+  left: 50%;
+  z-index: 20000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 260px;
+  max-width: calc(100vw - 32px);
+  padding: 14px 18px;
+  border-radius: var(--r-lg);
+  background: rgba(255,255,255,.96);
+  border: 1px solid rgba(196,113,74,.18);
+  box-shadow: 0 18px 45px rgba(44,36,32,.16), 0 8px 22px rgba(196,113,74,.12);
+  color: var(--ink);
+  transform: translate(-50%, -18px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s ease, transform .22s ease;
+}
+.profile-save-toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.profile-save-toast-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, var(--warm-lt), var(--warm));
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  box-shadow: 0 8px 18px rgba(196,113,74,.24);
+}
+.profile-save-toast-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+.profile-save-toast-desc {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--ink3);
+}
+
 /*RESPONSIVE*/
 @media (max-width: 900px) {
   .home-hero { grid-template-columns: 1fr; padding: 40px 28px 32px; }
@@ -1921,12 +2554,111 @@
 
 <!-- NAV -->
 <nav class="nav" id="mainNav">
-  <div class="nav-logo" onclick="showPage('home')">蹇冭 <span>鏅鸿兘鎯呮劅闄姢绯荤粺</span></div>
+  <div class="nav-logo" onclick="showPage('home')"> <span></span></div>
   <div class="nav-links">
-    <button onclick="showPage('home')" class="active" id="nav-home">首页</button>
+    <button onclick="openLoginModal()" id="nav-login">登录</button>
     <button onclick="scrollToBrief()">📰 简讯</button>
   </div>
 </nav>
+
+<!-- LOGIN MODAL -->
+<div id="loginModal" class="modal-overlay">
+  <div class="modal-content login-modal">
+    <div class="modal-header">
+      <h3>用户登录</h3>
+      <button class="modal-close" onclick="closeLoginModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label for="login-username">账号</label>
+        <input type="text" id="login-username" placeholder="请输入账号">
+      </div>
+      <div class="form-group">
+        <label for="login-password">密码</label>
+        <input type="password" id="login-password" placeholder="请输入密码">
+      </div>
+      <div class="login-helper-row">
+        <button type="button" class="modal-helper-link" onclick="openForgotPasswordModal()">忘记密码</button>
+        <button type="button" class="modal-helper-link" onclick="openRegisterModal()">注册</button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeLoginModal()">取消</button>
+      <button class="btn btn-primary" onclick="handleLogin()">登录</button>
+    </div>
+  </div>
+</div>
+
+<!-- FORGOT PASSWORD MODAL -->
+<div id="forgotModal" class="modal-overlay" onclick="if(event.target===this) closeForgotPasswordModal()">
+  <div class="modal-content login-modal">
+    <div class="modal-header">
+      <h3>忘记密码</h3>
+      <button class="modal-close" onclick="closeForgotPasswordModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label for="forgot-email">请输入注册账号或手机号</label>
+        <input type="text" id="forgot-email" placeholder="账号 / 手机号">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeForgotPasswordModal()">取消</button>
+      <button class="btn btn-primary" onclick="handleForgotPassword()">发送验证码</button>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTER MODAL -->
+<div id="registerModal" class="modal-overlay" onclick="if(event.target===this) closeRegisterModal()">
+  <div class="modal-content login-modal">
+    <div class="modal-header">
+      <h3>新用户注册</h3>
+      <button class="modal-close" onclick="closeRegisterModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label for="register-username">账号</label>
+        <input type="text" id="register-username" placeholder="请输入账号">
+      </div>
+      <div class="form-group">
+        <label for="register-password">密码</label>
+        <input type="password" id="register-password" placeholder="请输入密码">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeRegisterModal()">取消</button>
+      <button class="btn btn-primary" onclick="handleRegister()">注册</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODE SELECT MODAL -->
+<div id="modeModal" class="modal-overlay">
+  <div class="modal-content mode-modal">
+    <div class="modal-header">
+      <h3>选择使用模式</h3>
+      <button class="modal-close" onclick="closeModeModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="mode-options">
+        <div class="mode-card" onclick="selectMode('family')">
+          <div class="mode-icon">👨‍👩‍👧</div>
+          <h4>家属模式</h4>
+          <p>适用于家属远程关爱老人，查看健康数据和对话记录</p>
+        </div>
+        <div class="mode-card" onclick="selectMode('elder')">
+          <div class="mode-icon">👴</div>
+          <h4>老年模式</h4>
+          <p>适用于老年人使用，界面简洁，操作便捷</p>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModeModal()">返回</button>
+    </div>
+  </div>
+</div>
 
 <!-- ===================================================
      PAGE: HOME
@@ -1981,33 +2713,18 @@
         <p class="section-subtitle">及时了解最新动态、健康资讯和活动通知</p>
     </div>
 
-    <!-- Search Box -->
-    <div class="search-box">
-        <input type="text" class="search-input" placeholder="搜索简讯...">
-        <button class="search-btn">搜索</button>
-    </div>
-
-    <!-- Category Filter -->
-    <div class="category-filter">
-        <button class="category-btn active">全部</button>
-        <button class="category-btn">健康简讯</button>
-        <button class="category-btn">活动通知</button>
-        <button class="category-btn">政策简讯</button>
-        <button class="category-btn">社区动态</button>
-    </div>
-
     <!-- Brief List -->
     <div class="brief-list">
         <!-- 简讯 1 -->
-        <a href="https://sd.ifeng.com/c/8rpsZKTtUuw" class="brief-card-link">
+        <a href="https://www.zhihu.com/question/2068207379343226247" class="brief-card-link">
         <div class="brief-card">
             <img src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=600&h=300&fit=crop&crop=center" alt="健康讲座" class="brief-image">
             <div class="brief-content">
-                <div class="brief-date">2026-03-15</div>
-                <h3 class="brief-title">3月健康讲座：老年人春季养生之道</h3>
-                <p class="brief-desc">银龄通将于3月20日举办春季养生讲座，邀请知名中医专家讲解老年人春季养生知识，包括饮食调理、运动保健等内容。</p>
+                <div class="brief-date">2026-08-10</div>
+                <h3 class="brief-title">健康讲座：老年人时令养生之道</h3>
+                <p class="brief-desc">近期举办的养生讲座，邀请知名中医专家讲解老年人时令养生知识。老年人日常养生主要在于做一些合适体育运动，少吃油盐，不要心情情绪低落</p>
                 <div class="brief-footer">
-                    <span class="brief-source">来源：银龄通健康中心</span>
+                    <span class="brief-source">来源：知乎</span>
                     <span class="brief-category">活动通知</span>
                 </div>
             </div>
@@ -2015,78 +2732,156 @@
         </a>
 
         <!-- 简讯 2 -->
+        <a href="https://www.sohu.com/a/1058874120_122341137" class="brief-card-link">
         <div class="brief-card">
             <img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=600&h=300&fit=crop&crop=center" alt="养老金调整" class="brief-image">
             <div class="brief-content">
-                <div class="brief-date">2026-03-10</div>
-                <h3 class="brief-title">养老金调整方案公布，4月起实施</h3>
-                <p class="brief-desc">最新养老金调整方案已公布，从4月1日起实施，惠及全市老年人。调整后，基础养老金将提高5%，高龄补贴标准也将相应提高。</p>
+                <div class="brief-date">2026-08-05</div>
+                <h3 class="brief-title">养老金调整方案公布，后续将逐步实施</h3>
+                <p class="brief-desc">最新养老金调整方案已公布，相关安排将逐步落地，惠及全市老年人。调整后，基础养老金将有所提高，高龄补贴标准也将相应提高。</p>
                 <div class="brief-footer">
-                    <span class="brief-source">来源：市民政局</span>
+                    <span class="brief-source">来源：搜狐</span>
                     <span class="brief-category">政策简讯</span>
                 </div>
             </div>
         </div>
+        </a>
 
         <!-- 简讯 3 -->
+        <a href="https://www.gov.cn/lianbo/202607/content_7074706.htm" class="brief-card-link">
         <div class="brief-card">
             <img src="https://images.unsplash.com/photo-1551650975-87deedd944c3?w=600&h=300&fit=crop&crop=center" alt="智能养老服务点" class="brief-image">
             <div class="brief-content">
-                <div class="brief-date">2026-03-08</div>
+                <div class="brief-date">2026-07-08</div>
                 <h3 class="brief-title">社区智能养老服务点正式启用</h3>
-                <p class="brief-desc">我市首个社区智能养老服务点正式启用，配备了智能健康监测设备、数字人陪护系统等先进设施，为社区老年人提供便捷的养老服务。</p>
+                <p class="brief-desc">智能养老服务点正式启用，配备了智能健康监测设备、数字人陪护系统等先进设施，为社区老年人提供便捷的养老服务。</p>
                 <div class="brief-footer">
-                    <span class="brief-source">来源：社区服务中心</span>
-                    <span class="brief-category">社区动态</span>
+                    <span class="brief-source">来源：中国人民政府</span>
+                    <span class="brief-category">政策简讯</span>
                 </div>
             </div>
         </div>
+        </a>
 
         <!-- 简讯 4 -->
+        <a href="https://health.baidu.com/m/detail/ar_6432322000050306220" class="brief-card-link">
         <div class="brief-card">
             <img src="https://images.unsplash.com/photo-1534430480872-3498386e7856?w=600&h=300&fit=crop&crop=center" alt="疾病预防" class="brief-image">
             <div class="brief-content">
-                <div class="brief-date">2026-03-05</div>
-                <h3 class="brief-title">春季常见疾病预防指南</h3>
-                <p class="brief-desc">春季是呼吸道疾病高发季节，老年人应注意保暖、勤通风、适当锻炼，预防感冒、肺炎等疾病。如有不适，及时就医。</p>
+                <div class="brief-date">2026-08-04</div>
+                <h3 class="brief-title">常见疾病预防指南</h3>
+                <p class="brief-desc">换季时段是呼吸道疾病较易发生的时期，老年人应注意保暖、勤通风、适当锻炼，预防感冒、肺炎等疾病。如有不适，及时就医。</p>
                 <div class="brief-footer">
-                    <span class="brief-source">来源：市卫生健康委员会</span>
+                    <span class="brief-source">来源：百度健康</span>
                     <span class="brief-category">健康简讯</span>
                 </div>
             </div>
         </div>
+        </a>
 
         <!-- 简讯 5 -->
+        <a href="https://www.hegao.net/sys-nd/61.html" class="brief-card-link">
         <div class="brief-card">
             <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?w=600&h=300&fit=crop&crop=center" alt="数字人陪护系统" class="brief-image">
             <div class="brief-content">
-                <div class="brief-date">2026-03-01</div>
-                <h3 class="brief-title">银龄通数字人陪护系统升级通知</h3>
-                <p class="brief-desc">银龄通数字人陪护系统将于3月5日进行升级，新增语音识别、情感陪护等功能，为老年人提供更加智能、贴心的服务。</p>
+                <div class="brief-date">2026-07-22</div>
+                <h3 class="brief-title">数字人陪护系统</h3>
+                <p class="brief-desc">数字人陪护系统是是整合资源，提供标准化、全流程照护服务的综合管理体系，为老年人提供更加智能、贴心的服务。</p>
                 <div class="brief-footer">
-                    <span class="brief-source">来源：银龄通技术部</span>
+                    <span class="brief-source">来源：HEGAO</span>
+                    <span class="brief-category">科普简讯</span>
+                </div>
+            </div>
+        </div>
+        </a>
+
+        <!-- 简讯 6 -->
+        <a href="https://www.toutiao.com/article/7643249189689901610/" class="brief-card-link">
+        <div class="brief-card">
+            <img src="https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=600&h=300&fit=crop&crop=center" alt="健康体检" class="brief-image">
+            <div class="brief-content">
+                <div class="brief-date">2026-08-01</div>
+                <h3 class="brief-title">老年人健康体检优惠活动</h3>
+                <p class="brief-desc">为关爱老年人健康呵护老年人心理健康，市医院推出老年人健康体检优惠活动，活动期间符合条件的老年人可享受体检套餐优惠。</p>
+                <div class="brief-footer">
+                    <span class="brief-source">来源：今日头条</span>
                     <span class="brief-category">活动通知</span>
                 </div>
             </div>
         </div>
-
-        <!-- 简讯 6 -->
-        <div class="brief-card">
-            <img src="https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=600&h=300&fit=crop&crop=center" alt="健康体检" class="brief-image">
-            <div class="brief-content">
-                <div class="brief-date">2026-02-28</div>
-                <h3 class="brief-title">老年人健康体检优惠活动</h3>
-                <p class="brief-desc">为关爱老年人健康，市医院推出老年人健康体检优惠活动，3月1日至31日，60岁以上老年人可享受体检套餐8折优惠。</p>
-                <div class="brief-footer">
-                    <span class="brief-source">来源：市医院</span>
-                    <span class="brief-category">健康简讯</span>
-                </div>
-            </div>
-        </div>
+        </a>
     </div>
   </section>
+</section>
+  </div><!-- /page-home -->
 
-
+  <div class="page" id="page-message">
+    <div class="message-page">
+      <div class="message-header">
+        <div class="page-title">📝 给数字人的家属留言</div>
+        
+      </div>
+      <div class="message-grid">
+        <div class="message-chat">
+        <div class="message-bubble dh">
+          <div class="message-from">数字人</div>
+          <div>您好，已经准备好接收家属留言。</div>
+          <div class="message-meta">2026-05-25 09:10</div>
+        </div>
+        <div class="message-bubble family">
+          <div class="message-from">家属</div>
+          <div>老人最近晚上睡眠不太好，常常凌晨起夜。</div>
+          <div class="message-meta">2026-05-25 09:12</div>
+        </div>
+        <div class="message-bubble dh">
+          <div class="message-from">数字人</div>
+          <div>我已经记录了她的睡眠状态，会提醒您关注夜间安防。</div>
+          <div class="message-meta">2026-05-25 09:13</div>
+        </div>
+        <div class="message-bubble family">
+          <div class="message-from">家属</div>
+          <div>她最近食欲也不太好，午饭只吃了一半。</div>
+          <div class="message-meta">2026-05-25 09:15</div>
+        </div>
+        <div class="message-bubble dh">
+          <div class="message-from">数字人</div>
+          <div>已关注饮食情况，会根据她的体质建议轻食搭配。</div>
+          <div class="message-meta">2026-05-25 09:16</div>
+        </div>
+        <div class="message-bubble family">
+          <div class="message-from">家属</div>
+          <div>她最近情绪有点低落，怕一个人待在家里。</div>
+          <div class="message-meta">2026-05-25 09:18</div>
+        </div>
+      </div>
+      <div class="message-right-col">
+        <div class="message-summary-card">
+          <h4>留言助手</h4>
+          <div class="summary-badge">当前话题：睡眠与情绪</div>
+          <p>建议写出家属当天关注的重点，例如睡眠、饮食、情绪或者行动能力，数字人会更快响应。</p>
+          <p><strong>小贴士：</strong>保持留言简洁、温暖，数字人会帮您整理成陪护建议。</p>
+          <div class="summary-item">
+            <strong>最近回复：</strong>她的饮食和夜间安全会被持续关注。
+          </div>
+        </div>
+        <div class="message-side-card">
+          <h4>快速快捷</h4>
+          <button type="button" class="quick-reply" onclick="setMessageTemplate('可以帮我提醒她多喝水')">可以帮我提醒她多喝水</button>
+          <button type="button" class="quick-reply" onclick="setMessageTemplate('请关注她的夜间安全')">请关注她的夜间安全</button>
+          <button type="button" class="quick-reply" onclick="setMessageTemplate('想让她听听今天的心情故事')">想让她听听今天的心情故事</button>
+        </div>
+      </div>
+      <div class="message-input-row" id="messageInputRow">
+        <div class="message-input-wrapper">
+          <textarea id="messageInput" class="message-textarea" placeholder="写留言给数字人..."></textarea>
+          <button class="btn btn-primary message-send-btn" onclick="sendMessage()">发送</button>
+        </div>
+        <button class="mic-btn" id="messageMicBtn" onclick="toggleMessageVoiceMode()" title="语音输入">🎙</button>
+        <div class="wave-container" id="waveContainer" style="display:none;"></div>
+        <button class="voice-stop-btn" id="voiceStopBtn" onclick="stopMessageRecording()" style="display:none;">结束录音</button>
+      </div>
+    </div>
+  </div>
 
   <div class="page" id="page-hardware">
     <div class="health-grid">
@@ -2108,6 +2903,7 @@
             <div style="font-size:10px;color:rgba(255,255,255,.3)"></div>
           </div>
         </div>
+        <button id="fall-alert-button" class="btn btn-alert" type="button" onclick="openHardwareAlertModal('检测到用户在走廊摔倒')">🚨 实时跌倒监测</button>
       </div>
 
       <!-- Alert stats -->
@@ -2129,29 +2925,28 @@
             <div class="alert-row">
               <div class="alert-icon"></div>
               <div class="alert-body">
-                <div class="alert-name">疑似摔倒/div>
-                <div class="alert-time">2024-03-15📍 客厅 📍 已确认处理/div>
+                <div class="alert-name">疑似摔倒</div>
+                <div class="alert-time">2026-08-09 📍 客厅 · 已确认处理</div>
               </div>
               <div class="alert-level level-med">中级</div>
             </div>
             <div class="alert-row">
               <div class="alert-icon"></div>
               <div class="alert-body">
-                <div class="alert-name">确认摔倒警报/div>
-                <div class="alert-time">2024-03-08 📍 卧室 📍 已通知家人</div>
+                <div class="alert-name">确认摔倒警报</div>
+                <div class="alert-time">2026-08-05 📍 卧室 · 已通知家人</div>
               </div>
-              <div class="alert-level level-high">高级/div>
+              <div class="alert-level level-high">高级</div>
             </div>
             <div class="alert-row">
               <div class="alert-icon"></div>
               <div class="alert-body">
-                <div class="alert-name">异常行为提醒/div>
-                <div class="alert-time">2024-02-27 📍 厨房 📍 已上报</div>
+                <div class="alert-name">异常行为提醒</div>
+                <div class="alert-time">2026-08-02 📍 厨房 · 已上报</div>
               </div>
               <div class="alert-level level-low">低级</div>
             </div>
           </div>
-          <button class="btn btn-ghost" style="width:100%;margin-top:10px;font-size:12px" onclick="alert('🚨 模拟警报测试')">🚨 模拟警报测试</button>
         </div>
       </div>
 
@@ -2216,7 +3011,7 @@
           </div>
           <div class="insight-item" onclick="toggleInsightDetails(this)">
             <div class="insight-icon">🌙</div>
-            <div class="insight-text">您通常在晚上 9-10 点状态最佳，建议在此时间段进行放松对话</div>
+            <div class="insight-text">老李通常在晚上 9-10 点状态最佳，建议在此时间段安排放松对话</div>
           </div>
           <div class="insight-details">
             <div class="insight-details-content">
@@ -2244,10 +3039,10 @@
       <div class="chart-card">
         <div class="chart-card-title">近期对话</div>
         <div class="conv-list">
-          <div class="conv-row" onclick="openCompanionChat()"><div class="conv-emo"></div><div class="conv-body"><div class="conv-title">关于工作压力的对话</div><div class="conv-meta"><span></span><span></span></div></div><div class="conv-score">88</div></div>
-          <div class="conv-row" onclick="openCompanionChat()"><div class="conv-emo"></div><div class="conv-body"><div class="conv-title">家人相处问题</div><div class="conv-meta"><span></span><span></span></div></div><div class="conv-score">74</div></div>
-          <div class="conv-row" onclick="openCompanionChat()"><div class="conv-emo"></div><div class="conv-body"><div class="conv-title">对未来的担忧</div><div class="conv-meta"><span></span><span></span></div></div><div class="conv-score">62</div></div>
-          <div class="conv-row" onclick="openCompanionChat()"><div class="conv-emo"></div><div class="conv-body"><div class="conv-title">分享今日开心事</div><div class="conv-meta"><span></span><span></span></div></div><div class="conv-score">95</div></div>
+          <div class="conv-row" onclick="openCompanionChat()"><div class="conv-emo">😊</div><div class="conv-body"><div class="conv-title">关于工作压力的对话</div><div class="conv-meta"><span>2026-08-09</span><span>18 分钟</span><span>愉悦</span></div></div><div class="conv-score">88</div></div>
+          <div class="conv-row" onclick="openCompanionChat()"><div class="conv-emo">😌</div><div class="conv-body"><div class="conv-title">家人相处问题</div><div class="conv-meta"><span>2026-08-08</span><span>12 分钟</span><span>平静</span></div></div><div class="conv-score">74</div></div>
+          <div class="conv-row" onclick="openCompanionChat()"><div class="conv-emo">🤔</div><div class="conv-body"><div class="conv-title">对未来的困惑</div><div class="conv-meta"><span>2026-08-06</span><span>25 分钟</span><span>思虑</span></div></div><div class="conv-score">62</div></div>
+          <div class="conv-row" onclick="openCompanionChat()"><div class="conv-emo">🎉</div><div class="conv-body"><div class="conv-title">分享今天的开心事</div><div class="conv-meta"><span>2026-08-05</span><span>8 分钟</span><span>愉悦</span></div></div><div class="conv-score">95</div></div>
         </div>
       </div>
     </div>
@@ -2260,7 +3055,7 @@
       <div class="profile-sidebar">
         <div class="profile-avatar-card">
           <div class="pf-avatar"></div>
-          <div class="pf-name">小李</div>
+          <div class="pf-name">老李</div>
           <div class="pf-sub">加入 42 天 📅 身心健康</div>
           <div class="pf-badges">
             <span class="pf-badge" title="连续打卡"></span>
@@ -2274,7 +3069,6 @@
           <div class="pf-nav-item" onclick="showPfPanel('hist',this)"><span class="pf-nav-icon"></span>对话记录</div>
           <div class="pf-nav-item" onclick="showPfPanel('ach',this)"><span class="pf-nav-icon"></span>成就记录</div>
           <div class="pf-nav-item" onclick="showPfPanel('pref',this)"><span class="pf-nav-icon"></span>偏好设置</div>
-          <div class="pf-nav-item" onclick="showPfPanel('dh',this)"><span class="pf-nav-icon"></span>数字人设置</div>
         </div>
       </div>
 
@@ -2285,14 +3079,14 @@
           <div class="info-form">
             <div class="section-label" style="margin-bottom:18px">基本信息</div>
             <div class="form-grid">
-              <div class="form-field"><div class="form-label">姓名</div><input class="form-input" value="小李" /></div>
+              <div class="form-field"><div class="form-label">昵称</div><input class="form-input" id="profileNicknameInput" value="老李" /></div>
               <div class="form-field"><div class="form-label">年龄</div><input class="form-input" value="67" /></div>
               <div class="form-field"><div class="form-label">手机号</div><input class="form-input" value="138****8888" /></div>
               <div class="form-field"><div class="form-label">紧急联系人</div><input class="form-input" value="男" /></div>
             </div>
             <div class="section-label" style="margin-top:22px;margin-bottom:8px">情绪画像</div>
             <div class="radar-wrap"><canvas id="radarChart"></canvas></div>
-            <button class="btn btn-primary" style="margin-top:16px">保存修改</button>
+            <button class="btn btn-primary" id="profileSaveBtn" type="button" style="margin-top:16px" onclick="saveProfileChanges(event)">保存修改</button>
           </div>
         </div>
 
@@ -2301,13 +3095,13 @@
           <div class="card">
             <div class="section-label">全部对话记录</div>
             <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
-              <input class="form-input" style="flex:1;min-width:160px" placeholder="搜索关键词" />
-              <select class="form-input" style="width:120px"><option>全部情绪</option><option>开心</option><option>平静</option><option>焦虑</option></select>
+              <input class="form-input" style="flex:1 1 100%;min-width:280px;width:100%" placeholder="搜索关键词" />
             </div>
             <div class="conv-list">
-              <div class="conv-row"><div class="conv-emo"></div><div class="conv-body"><div class="conv-title">关于工作压力的对话</div><div class="conv-meta"><span>2024-03-18</span><span>18分钟</span><span style="color:var(--sage)">鎰夋偊</span></div></div><div style="display:flex;gap:6px"><button class="icon-btn" title="缁х画">鈻?/button><button class="icon-btn" title="鍒犻櫎">馃棏</button></div></div>
-              <div class="conv-row"><div class="conv-emo"></div><div class="conv-body"><div class="conv-title">家人相处问题</div><div class="conv-meta"><span>2024-03-17</span><span>12分钟</span><span style="color:var(--sage)">骞抽潤</span></div></div><div style="display:flex;gap:6px"><button class="icon-btn" title="缁х画">鈻?/button><button class="icon-btn" title="鍒犻櫎">馃棏</button></div></div>
-              <div class="conv-row"><div class="conv-emo"></div><div class="conv-body"><div class="conv-title">对未来的困惑</div><div class="conv-meta"><span>2024-03-15</span><span>25分钟</span><span style="color:#965f2a">鎬濊檻</span></div></div><div style="display:flex;gap:6px"><button class="icon-btn" title="缁х画">鈻?/button><button class="icon-btn" title="鍒犻櫎">馃棏</button></div></div>
+              <div class="conv-row"><div class="conv-emo">😊</div><div class="conv-body"><div class="conv-title">关于工作压力的对话</div><div class="conv-meta"><span>2026-08-09</span><span>18 分钟</span><span style="color:var(--sage)">愉悦</span></div></div><div style="display:flex;gap:6px"><button class="icon-btn" title="删除" type="button" onclick="deleteProfileHistoryRecord(this,event)">🗑</button></div></div>
+              <div class="conv-row"><div class="conv-emo">😌</div><div class="conv-body"><div class="conv-title">家人相处问题</div><div class="conv-meta"><span>2026-08-08</span><span>12 分钟</span><span style="color:var(--sage)">平静</span></div></div><div style="display:flex;gap:6px"><button class="icon-btn" title="删除" type="button" onclick="deleteProfileHistoryRecord(this,event)">🗑</button></div></div>
+              <div class="conv-row"><div class="conv-emo">🤔</div><div class="conv-body"><div class="conv-title">对未来的困惑</div><div class="conv-meta"><span>2026-08-06</span><span>25 分钟</span><span style="color:#965f2a">思虑</span></div></div><div style="display:flex;gap:6px"><button class="icon-btn" title="删除" type="button" onclick="deleteProfileHistoryRecord(this,event)">🗑</button></div></div>
+              <div class="conv-row"><div class="conv-emo">🎉</div><div class="conv-body"><div class="conv-title">分享今天的开心事</div><div class="conv-meta"><span>2026-08-05</span><span>8 分钟</span><span style="color:var(--warm)">愉悦</span></div></div><div style="display:flex;gap:6px"><button class="icon-btn" title="删除" type="button" onclick="deleteProfileHistoryRecord(this,event)">🗑</button></div></div>
             </div>
           </div>
         </div>
@@ -2344,42 +3138,6 @@
               <div class="toggle-label"><div class="toggle-name">璇煶浜や簰</div><div class="toggle-desc">瀵硅瘽鏃朵紭鍏堜娇鐢ㄨ闊宠緭鍏?/div></div>
               <label class="toggle-sw"><input type="checkbox" /><div class="toggle-track"></div></label>
             </div>
-            <div class="toggle-row">
-              <div class="toggle-label"><div class="toggle-name">娣辫壊妯″紡</div><div class="toggle-desc">澶滈棿鑷姩鍒囨崲娣辫壊鐣岄潰锛堝紑鍙戜腑锛?/div></div>
-              <label class="toggle-sw"><input type="checkbox" /><div class="toggle-track"></div></label>
-            </div>
-          </div>
-        </div>
-
-        <!-- DH Panel -->
-        <div class="pf-panel" id="pfpanel-dh">
-          <div class="card">
-            <div class="section-label">选择数字伴侣形象</div>
-            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px">
-              <div style="border:2px solid var(--warm);border-radius:var(--r-md);padding:16px;text-align:center;cursor:pointer">
-                <div style="font-size:28px;margin-bottom:6px"></div>
-                <div style="font-size:12px;font-weight:600;color:var(--ink)">小暖</div>
-                <div style="font-size:10px;color:var(--ink3)">温暖治愈型</div>
-              </div>
-              <div style="border:2px solid var(--cream3);border-radius:var(--r-md);padding:16px;text-align:center;cursor:pointer;opacity:.7">
-                <div style="font-size:28px;margin-bottom:6px"></div>
-                <div style="font-size:12px;font-weight:600;color:var(--ink)">小安</div>
-                <div style="font-size:10px;color:var(--ink3)">温柔理智型</div>
-              </div>
-              <div style="border:2px solid var(--cream3);border-radius:var(--r-md);padding:16px;text-align:center;cursor:pointer;opacity:.7">
-                <div style="font-size:28px;margin-bottom:6px"></div>
-                <div style="font-size:12px;font-weight:600;color:var(--ink)">活泼</div>
-                <div style="font-size:10px;color:var(--ink3)">热情开朗型</div>
-              </div>
-            </div>
-            <div class="section-label">对话风格</div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
-              <button class="chip" style="border:1.5px solid var(--warm);color:var(--warm)">温暖陪伴</button>
-              <button class="chip">理性分析</button>
-              <button class="chip">幽默风趣</button>
-              <button class="chip">效率优先</button>
-            </div>
-            <button class="btn btn-primary">保存设置</button>
           </div>
         </div>
 
@@ -2390,6 +3148,17 @@
   </div><!-- /pages -->
 </div><!-- /app -->
 
+<!-- Hardware Alert Modal -->
+<div class="modal-overlay" id="hardwareAlertModal" onclick="if(event.target===this)closeHardwareAlertModal()">
+  <div class="modal-box">
+    <div class="modal-title">检测到用户在走廊摔倒</div>
+    <div class="modal-body" style="font-size:13px;color:var(--ink3);line-height:1.6;padding-bottom:16px;">
+      请及时检查现场，并通知家属或紧急服务。
+    </div>
+    <button class="modal-close-btn" onclick="closeHardwareAlertModal()">关闭</button>
+  </div>
+</div>
+
 <!-- Emotion Modal -->
 <div class="modal-overlay" id="emoModal" onclick="if(event.target===this)closeModal()">
   <div class="modal-box">
@@ -2399,13 +3168,135 @@
   </div>
 </div>
 
+<!-- Profile Save Modal -->
+<div class="modal-overlay" id="profileSaveModal" onclick="if(event.target===this)closeProfileSaveModal()">
+  <div class="modal-box profile-save-modal">
+    <div class="profile-save-icon">✓</div>
+    <div class="profile-save-title">已保存修改</div>
+    <div class="profile-save-desc">个人资料已更新，新的昵称会同步显示在个人中心。</div>
+    <button class="modal-close-btn" onclick="closeProfileSaveModal()">知道了</button>
+  </div>
+</div>
+
 <script>
 /*PAGE ROUTING*/
 const CHART_PAGES = new Set();
 const COMPANION_CHAT_SERVER_PATH = '/batch_video.html?v=20260415-home-entry';
+let hardwareAlertTimer = null;
+const DEFAULT_PROFILE_NICKNAME = '老李';
+let profileSaveTimer = null;
+let profileSaveClickLock = false;
+
+function getProfileNickname() {
+  try {
+    return localStorage.getItem('profileNickname') || DEFAULT_PROFILE_NICKNAME;
+  } catch (e) {
+    return DEFAULT_PROFILE_NICKNAME;
+  }
+}
+
+function showProfileSaveToast() {
+  let toast = document.getElementById('profileSaveToast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'profileSaveToast';
+    toast.className = 'profile-save-toast';
+    toast.innerHTML = `
+      <div class="profile-save-toast-icon">✓</div>
+      <div>
+        <div class="profile-save-toast-title">已保存修改</div>
+        <div class="profile-save-toast-desc">个人资料已更新</div>
+      </div>
+    `;
+    document.body.appendChild(toast);
+  }
+  clearTimeout(profileSaveTimer);
+  requestAnimationFrame(() => toast.classList.add('show'));
+  profileSaveTimer = setTimeout(() => {
+    toast.classList.remove('show');
+  }, 2400);
+}
+
+function saveProfileChanges(event) {
+  if (event) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+  if (profileSaveClickLock) return;
+  profileSaveClickLock = true;
+  setTimeout(() => { profileSaveClickLock = false; }, 80);
+
+  const nicknameInput = document.getElementById('profileNicknameInput');
+  const nickname = (nicknameInput && nicknameInput.value.trim()) || DEFAULT_PROFILE_NICKNAME;
+  if (nicknameInput) nicknameInput.value = nickname;
+  document.querySelectorAll('#page-profile .pf-name').forEach(node => {
+    node.textContent = nickname;
+  });
+  try {
+    localStorage.setItem('profileNickname', nickname);
+  } catch (e) {}
+
+  showProfileSaveToast();
+}
+window.saveProfileChanges = saveProfileChanges;
+
+function closeProfileSaveModal() {
+  clearTimeout(profileSaveTimer);
+  profileSaveTimer = null;
+  const modal = document.getElementById('profileSaveModal');
+  if (modal) {
+    modal.classList.remove('open');
+    modal.style.display = '';
+  }
+}
+window.closeProfileSaveModal = closeProfileSaveModal;
+
+function deleteProfileHistoryRecord(button, event) {
+  if (event) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+  const row = button && button.closest ? button.closest('.conv-row') : null;
+  if (!row) return;
+  const list = row.parentElement;
+  row.remove();
+  if (list && list.closest('#pfpanel-hist') && !list.querySelector('.conv-row')) {
+    const empty = document.createElement('div');
+    empty.className = 'conv-row';
+    empty.style.cursor = 'default';
+    empty.innerHTML = '<div class="conv-body"><div class="conv-title">暂无对话记录</div><div class="conv-meta"><span>删除后可通过新的陪伴对话生成记录</span></div></div>';
+    list.appendChild(empty);
+  }
+}
+window.deleteProfileHistoryRecord = deleteProfileHistoryRecord;
+
+function bindProfileSaveButton() {
+  const button = document.getElementById('profileSaveBtn');
+  if (!button || button.dataset.bound === '1') return;
+  button.dataset.bound = '1';
+  button.addEventListener('click', saveProfileChanges);
+}
+
+document.addEventListener('click', function(event) {
+  const saveButton = event.target.closest && event.target.closest('#profileSaveBtn');
+  if (saveButton) {
+    saveProfileChanges(event);
+  }
+});
 
 function openCompanionChat() {
-  window.location.assign(COMPANION_CHAT_SERVER_PATH);
+  // If already logged in, go directly. Otherwise prompt login then mode select.
+  try {
+    const logged = localStorage.getItem('loggedIn');
+    if (logged === '1') {
+      window.location.assign(COMPANION_CHAT_SERVER_PATH);
+      return;
+    }
+  } catch (e) {}
+
+  // set pending action so post-login flow knows what to do
+  window.pendingAction = 'companion';
+  openLoginModal();
 }
 
 function showPage(name) {
@@ -2426,8 +3317,59 @@ function showPage(name) {
   if (name === 'report') { requestAnimationFrame(initReportCharts); }
   if (name === 'profile') { requestAnimationFrame(initRadar); }
 
+  if (name === 'hardware') {
+    requestAnimationFrame(scheduleHardwareAlert);
+  } else {
+    clearHardwareAlertTimer();
+  }
+
   if (name === 'chat') {
     selectDigitalHuman('female');
+  }
+}
+
+function openHardwareAlertModal(message) {
+  const modal = document.getElementById('hardwareAlertModal');
+  const button = document.getElementById('fall-alert-button');
+  const cameraStatus = document.querySelector('#page-hardware .cam-status-text');
+  if (cameraStatus) {
+    cameraStatus.innerHTML = '<span class="cam-ok-dot"></span>⚠️ 检测到用户在走廊摔倒';
+  }
+  if (button) button.classList.add('pulse');
+  if (!modal) {
+    alert(message);
+    return;
+  }
+  modal.querySelector('.modal-title').textContent = message;
+  modal.classList.add('open');
+}
+
+function closeHardwareAlertModal() {
+  const button = document.getElementById('fall-alert-button');
+  if (button) button.classList.remove('pulse');
+  const cameraStatus = document.querySelector('#page-hardware .cam-status-text');
+  if (cameraStatus) {
+    cameraStatus.innerHTML = '<span class="cam-ok-dot"></span>AI 检测已就绪 · 当前未发现异常';
+  }
+  const modal = document.getElementById('hardwareAlertModal');
+  if (!modal) return;
+  modal.classList.remove('open');
+}
+
+function scheduleHardwareAlert() {
+  clearHardwareAlertTimer();
+  const button = document.getElementById('fall-alert-button');
+  if (!button) return;
+  button.classList.remove('pulse');
+  hardwareAlertTimer = setTimeout(() => {
+    openHardwareAlertModal('检测到用户在走廊摔倒');
+  }, 2000);
+}
+
+function clearHardwareAlertTimer() {
+  if (hardwareAlertTimer) {
+    clearTimeout(hardwareAlertTimer);
+    hardwareAlertTimer = null;
   }
 }
 
@@ -2437,13 +3379,15 @@ function updateNavbar(currentPage) {
   // 清除现有导航按钮
   navLinks.innerHTML = '';
   
-  // 添加首页按钮
+  // 添加首页或登录按钮
   const homeButton = document.createElement('button');
-  homeButton.onclick = () => showPage('home');
   homeButton.id = 'nav-home';
-  homeButton.textContent = '首页';
   if (currentPage === 'home') {
-    homeButton.classList.add('active');
+    homeButton.onclick = openLoginModal;
+    homeButton.textContent = '登录';
+  } else {
+    homeButton.onclick = () => showPage('home');
+    homeButton.textContent = '首页';
   }
   navLinks.appendChild(homeButton);
   
@@ -2460,6 +3404,15 @@ function updateNavbar(currentPage) {
     dhButton.onclick = openCompanionChat;
     dhButton.innerHTML = '🤖 数字人';
     navLinks.appendChild(dhButton);
+
+    const messageButton = document.createElement('button');
+    messageButton.onclick = () => showPage('message');
+    messageButton.id = 'nav-message';
+    messageButton.innerHTML = '📝 留言';
+    if (currentPage === 'message') {
+      messageButton.classList.add('active');
+    }
+    navLinks.appendChild(messageButton);
     
     // 添加健康守护按钮
     const healthButton = document.createElement('button');
@@ -2549,11 +3502,163 @@ function removeTyping() {
   if (t) t.remove();
 }
 
+function sendMessage() {
+  const input = document.getElementById('messageInput');
+  if (!input) return;
+  const text = input.value.trim();
+  if (!text) return;
+  addMessageBubble('family', text);
+  input.value = '';
+  setTimeout(() => {
+    addMessageBubble('dh', '我已经收到您的留言，会持续关注老人的状态并提供陪护建议。');
+  }, 900);
+}
+
+function setMessageTemplate(template) {
+  const input = document.getElementById('messageInput');
+  if (!input) return;
+  input.value = template;
+  input.focus();
+}
+
+function addMessageBubble(role, text) {
+  const chat = document.querySelector('#page-message .message-chat');
+  if (!chat) return;
+  const bubble = document.createElement('div');
+  bubble.className = 'message-bubble ' + role;
+  const sender = role === 'family' ? '家属' : '数字人';
+  const time = new Date().toLocaleString('zh-CN', { hour12: false, month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+  bubble.innerHTML = `<div class="message-from">${sender}</div><div>${text}</div><div class="message-meta">${time}</div>`;
+  chat.appendChild(bubble);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+// Message Page Voice Input Functions
+let messageIsRecording = false;
+
+function toggleMessageVoiceMode() {
+  const inputRow = document.getElementById('messageInputRow');
+  const micBtn = document.getElementById('messageMicBtn');
+  const waveContainer = document.getElementById('waveContainer');
+  const stopBtn = document.getElementById('voiceStopBtn');
+  
+  if (inputRow.classList.contains('voice-mode')) {
+    if (messageIsRecording) {
+      stopMessageRecording();
+    } else {
+      startMessageRecording();
+    }
+    return;
+  }
+  
+  inputRow.classList.add('voice-mode');
+  micBtn.classList.remove('recording');
+  waveContainer.style.display = 'flex';
+  stopBtn.style.display = 'flex';
+  createWaveBars();
+}
+
+function createWaveBars() {
+  const waveContainer = document.getElementById('waveContainer');
+  waveContainer.innerHTML = '';
+  for (let i = 0; i < 10; i++) {
+    const bar = document.createElement('div');
+    bar.className = 'wave-bar';
+    waveContainer.appendChild(bar);
+  }
+}
+
+function startMessageRecording() {
+  messageIsRecording = true;
+}
+
+function stopMessageRecording() {
+  const micBtn = document.getElementById('messageMicBtn');
+  const waveContainer = document.getElementById('waveContainer');
+  const stopBtn = document.getElementById('voiceStopBtn');
+  
+  messageIsRecording = false;
+  micBtn.classList.remove('recording');
+  waveContainer.style.display = 'none';
+  stopBtn.style.display = 'none';
+  
+  simulateMessageVoiceToText();
+}
+
+function simulateMessageVoiceToText() {
+  const voiceTexts = [
+    '今天天气很好，记得多出去走走',
+    '注意身体，按时吃药',
+    '晚上早点休息，不要熬夜',
+    '明天会来看你，准备了你爱吃的',
+    '有什么需要帮忙的随时告诉我'
+  ];
+  const randomText = voiceTexts[Math.floor(Math.random() * voiceTexts.length)];
+  document.getElementById('messageInput').value = randomText;
+  
+  document.getElementById('messageInputRow').classList.remove('voice-mode');
+}
+
 let micOn = false;
-function toggleMic() {
-  micOn = !micOn;
-  document.getElementById('micBtn').classList.toggle('recording', micOn);
-  document.getElementById('micStatus').textContent = micOn ? '录音中…' : '待机中';
+let isRecording = false;
+
+function toggleVoiceMode() {
+  const inputRow = document.getElementById('chatInputRow');
+  const micBtn = document.getElementById('micBtn');
+  const voiceHint = document.getElementById('voiceHint');
+  
+  // 如果已经在语音模式下，点击麦克风按钮则切换录音状态
+  if (inputRow.classList.contains('voice-mode')) {
+    if (isRecording) {
+      // 停止录音
+      stopRecording();
+    } else {
+      // 开始录音
+      startRecording();
+    }
+    return;
+  }
+  
+  // 切换到语音输入模式
+  inputRow.classList.add('voice-mode');
+  micBtn.classList.remove('recording');
+  voiceHint.textContent = '点击开始录音';
+}
+
+function startRecording() {
+  const micBtn = document.getElementById('micBtn');
+  const voiceHint = document.getElementById('voiceHint');
+  
+  isRecording = true;
+  micBtn.classList.add('recording');
+  voiceHint.textContent = '录音中… 点击结束';
+}
+
+function stopRecording() {
+  const micBtn = document.getElementById('micBtn');
+  const voiceHint = document.getElementById('voiceHint');
+  
+  isRecording = false;
+  micBtn.classList.remove('recording');
+  voiceHint.textContent = '点击开始录音';
+  
+  // 模拟语音转文字
+  simulateVoiceToText();
+}
+
+function simulateVoiceToText() {
+  // 模拟语音转文字结果
+  const voiceTexts = [
+    '今天天气很好，我想出去走走',
+    '你好，我想和你聊聊天',
+    '最近感觉有点累',
+    '帮我查一下明天的天气预报'
+  ];
+  const randomText = voiceTexts[Math.floor(Math.random() * voiceTexts.length)];
+  document.getElementById('chatInput').value = randomText;
+  
+  // 退出语音模式
+  document.getElementById('chatInputRow').classList.remove('voice-mode');
 }
 
 function addHistory() {
@@ -2676,15 +3781,6 @@ const AGENT_HISTORY_TASKS = [
     statusClass: 'status-done',
     icon: '💌',
     summary: '已通过家庭群发送节日问候与合照，家人已回复“收到，节日快乐”。'
-  },
-  {
-    id: 'bank-bill',
-    title: '查看银行账单',
-    time: '4 天前',
-    statusText: '已完成',
-    statusClass: 'status-done',
-    icon: '💳',
-    summary: '已打开银行 App 并生成本月账单摘要，提醒本周餐饮支出偏高。'
   }
 ];
 
@@ -2755,13 +3851,6 @@ function getAgentWeatherHistoryMarkup() {
           <span class="exec-badge status-done">已完成</span>
         </div>
         <div style="padding:14px 18px;font-size:12.5px;color:var(--ink3)">已预约周五上午 10:00 社区医院全科门诊。点击查看完整就诊摘要。</div>
-      </div>
-      <div class="exec-card" style="opacity:.72;cursor:pointer" onclick="openAgentHistoryTask('bank-bill')">
-        <div class="exec-card-head">
-          <span class="exec-task-name">✅ 查看银行账单</span>
-          <span class="exec-badge status-done">已完成</span>
-        </div>
-        <div style="padding:14px 18px;font-size:12.5px;color:var(--ink3)">已生成本月账单分析，提醒餐饮与打车支出较上周上升。</div>
       </div>
     `;
 }
@@ -3065,104 +4154,6 @@ function getAgentHolidayMessageHistoryMarkup() {
     `;
 }
 
-function getAgentBankBillHistoryMarkup() {
-  return `
-      <div class="exec-card exec-card-success">
-        <div class="exec-card-head">
-          <span class="exec-task-name">💳 查看银行账单</span>
-          <span class="exec-badge status-ticket-success">✅ 已完成</span>
-        </div>
-        <div class="exec-steps">
-          <div class="step-row">
-            <div class="step-num step-done">✓</div>
-            <div class="step-body">
-              <div class="step-name">识别账单分析任务</div>
-              <div class="step-desc">任务被解析为“进入银行 App → 读取本月账单 → 输出收支摘要与异常提醒”。</div>
-            </div>
-          </div>
-          <div class="step-row">
-            <div class="step-num step-done">✓</div>
-            <div class="step-body">
-              <div class="step-name">进入账单中心</div>
-              <div class="step-desc">自动登录常用银行卡账户，打开“本月账单”与分类统计页面。</div>
-            </div>
-          </div>
-          <div class="step-row">
-            <div class="step-num step-done">✓</div>
-            <div class="step-body">
-              <div class="step-name">汇总收支结构</div>
-              <div class="step-desc">按餐饮、打车、医疗、日用品等类别计算支出占比，识别大额支出记录。</div>
-            </div>
-          </div>
-          <div class="step-row">
-            <div class="step-num step-done">✓</div>
-            <div class="step-body">
-              <div class="step-name">生成智能提醒</div>
-              <div class="step-desc">输出“餐饮支出偏高、医保报销尚未到账”的账单洞察与风险提示。</div>
-            </div>
-          </div>
-        </div>
-        <div class="log-area">
-          <div class="log-line"><span class="log-time">20:14:03</span><span class="log-badge log-run">[RUN]</span><span class="log-text">开始读取招商银行卡本月账单。</span></div>
-          <div class="log-line"><span class="log-time">20:14:07</span><span class="log-badge log-dom">[DOM]</span><span class="log-text">进入“收支明细”页面，切换至 2026 年 4 月视图。</span></div>
-          <div class="log-line"><span class="log-time">20:14:13</span><span class="log-badge log-data">[DATA]</span><span class="log-text">本月支出 ￥4,286.2，收入 ￥6,800.0，净结余 ￥2,513.8。</span></div>
-          <div class="log-line"><span class="log-time">20:14:19</span><span class="log-badge log-hit">[HIT]</span><span class="log-text">发现餐饮支出环比上涨 18%，打车支出上涨 12%。</span></div>
-          <div class="log-line"><span class="log-time">20:14:23</span><span class="log-badge log-ok">[OK]</span><span class="log-text">账单摘要已生成，可用于后续预算控制与家庭护理开支评估。</span></div>
-        </div>
-        <div class="exec-receipt">
-          <div class="exec-receipt-head">
-            <div>
-              <div class="exec-receipt-title">📊 账单汇总 / 分析摘要</div>
-              <div class="exec-receipt-subtitle">已读取本月主要账户流水，并生成重点消费分类与趋势提醒。</div>
-            </div>
-            <div class="exec-receipt-price">结余 ￥2513.8</div>
-          </div>
-          <div class="exec-receipt-route">
-            <div class="exec-receipt-station">
-              <strong>招商银行储蓄卡</strong>
-              <span>统计周期 · 2026-04-01 至 2026-04-30</span>
-            </div>
-            <div class="exec-receipt-arrow">💳</div>
-            <div class="exec-receipt-station" style="text-align:right">
-              <strong>账单已汇总</strong>
-              <span>最近更新 · 今天 20:14</span>
-            </div>
-          </div>
-          <div class="exec-receipt-grid">
-            <div class="exec-receipt-item">
-              <div class="exec-receipt-label">本月收入</div>
-              <div class="exec-receipt-value">￥6,800.0</div>
-            </div>
-            <div class="exec-receipt-item">
-              <div class="exec-receipt-label">本月支出</div>
-              <div class="exec-receipt-value">￥4,286.2</div>
-            </div>
-            <div class="exec-receipt-item">
-              <div class="exec-receipt-label">最高支出类别</div>
-              <div class="exec-receipt-value">餐饮 ￥1,126.0</div>
-            </div>
-            <div class="exec-receipt-item">
-              <div class="exec-receipt-label">次高支出类别</div>
-              <div class="exec-receipt-value">打车 ￥632.0</div>
-            </div>
-            <div class="exec-receipt-item">
-              <div class="exec-receipt-label">大额提醒</div>
-              <div class="exec-receipt-value">医疗缴费 ￥480.0</div>
-            </div>
-            <div class="exec-receipt-item">
-              <div class="exec-receipt-label">智能建议</div>
-              <div class="exec-receipt-value">下周餐饮预算控制在 ￥250 内</div>
-            </div>
-          </div>
-          <div class="exec-receipt-foot">
-            <div class="exec-receipt-note">系统已将“餐饮支出偏高”标记为关注项，后续可联动提醒减少高频外卖消费。</div>
-            <div class="exec-receipt-order">账单编号：BILL202604032014</div>
-          </div>
-        </div>
-      </div>
-    `;
-}
-
 function getAgentGenericHistoryMarkup(taskId) {
   const task = getAgentTaskMeta(taskId);
   return `
@@ -3194,8 +4185,6 @@ function getAgentHistoryMarkup(taskId) {
       return getAgentClinicHistoryMarkup();
     case 'holiday-message':
       return getAgentHolidayMessageHistoryMarkup();
-    case 'bank-bill':
-      return getAgentBankBillHistoryMarkup();
     default:
       return getAgentGenericHistoryMarkup(taskId);
   }
@@ -4094,9 +5083,20 @@ function initReportCharts() {
 
   // Donut
   const dCtx = donutCanvas.getContext('2d');
-  const dColors = ['#c4714a','#7a9e87','#9b8bb4','#e8a07a','#a8c4b0'];
-  const dLabels = ['愉悦','平静','激活','焦虑','其他'];
-  const dData = [38,25,18,12,7];
+  const emotionDistribution = [
+    { label: '愉悦', value: 38, color: '#c4714a' },
+    { label: '平静', value: 25, color: '#7a9e87' },
+    { label: '激活', value: 18, color: '#9b8bb4' },
+    { label: '焦虑', value: 12, color: '#e8a07a' },
+    { label: '其他', value: 7, color: '#a8c4b0' }
+  ];
+  const distributionTotal = emotionDistribution.reduce((sum, item) => sum + item.value, 0);
+  if (distributionTotal !== 100) {
+    console.warn(`情绪分布百分比合计为 ${distributionTotal}%，请检查数据。`);
+  }
+  const dLabels = emotionDistribution.map(item => item.label);
+  const dData = emotionDistribution.map(item => item.value);
+  const dColors = emotionDistribution.map(item => item.color);
   new Chart(dCtx, {
     type: 'doughnut',
     data: { labels: dLabels, datasets: [{ data: dData, backgroundColor: dColors, borderWidth: 0, hoverOffset: 6 }] },
@@ -4108,10 +5108,10 @@ function initReportCharts() {
 
   // Legend
   donutLegend.innerHTML = '';
-  dLabels.forEach((l,i) => {
+  emotionDistribution.forEach(item => {
     const r = document.createElement('div');
     r.className = 'legend-row';
-    r.innerHTML = `<span class="legend-dot" style="background:${dColors[i]}"></span><span class="legend-name">${l}</span><span class="legend-pct">${dData[i]}%</span>`;
+    r.innerHTML = `<span class="legend-dot" style="background:${item.color}"></span><span class="legend-name">${item.label}</span><span class="legend-pct">${item.value}%</span>`;
     donutLegend.appendChild(r);
   });
 
@@ -4207,6 +5207,7 @@ function normalizePageStructure() {
     'page-home',
     'page-chat',
     'page-agent',
+    'page-message',
     'page-hardware',
     'page-report',
     'page-profile'
@@ -4390,20 +5391,20 @@ function rebuildChatStaticSections() {
       </div>
       <div class="history-list" id="historyList">
         <div class="hist-item active" onclick="selectHist(this)">
-          <div class="hist-name">关于最近的压力</div>
-          <div class="hist-meta"><span class="hist-time">今天 14:32</span><span class="hist-emo" style="background:rgba(122,158,135,.12);color:var(--sage)">平静</span></div>
+          <div class="hist-name">关于工作压力的对话</div>
+          <div class="hist-meta"><span class="hist-time">2026-08-09 · 18 分钟</span><span class="hist-emo" style="background:rgba(196,113,74,.10);color:var(--warm)">愉悦</span></div>
         </div>
         <div class="hist-item" onclick="selectHist(this)">
           <div class="hist-name">家人相处问题</div>
-          <div class="hist-meta"><span class="hist-time">昨天</span><span class="hist-emo" style="background:rgba(196,113,74,.10);color:var(--warm)">愉悦</span></div>
+          <div class="hist-meta"><span class="hist-time">2026-08-08 · 12 分钟</span><span class="hist-emo" style="background:rgba(122,158,135,.12);color:var(--sage)">平静</span></div>
         </div>
         <div class="hist-item" onclick="selectHist(this)">
-          <div class="hist-name">工作中的困惑</div>
-          <div class="hist-meta"><span class="hist-time">3 天前</span><span class="hist-emo" style="background:rgba(232,160,122,.1);color:#965f2a">思虑</span></div>
+          <div class="hist-name">对未来的困惑</div>
+          <div class="hist-meta"><span class="hist-time">2026-08-06 · 25 分钟</span><span class="hist-emo" style="background:rgba(232,160,122,.1);color:#965f2a">思虑</span></div>
         </div>
         <div class="hist-item" onclick="selectHist(this)">
-          <div class="hist-name">对未来的期待</div>
-          <div class="hist-meta"><span class="hist-time">上周</span><span class="hist-emo" style="background:rgba(155,139,180,.1);color:var(--mauve)">期待</span></div>
+          <div class="hist-name">分享今天的开心事</div>
+          <div class="hist-meta"><span class="hist-time">2026-08-05 · 8 分钟</span><span class="hist-emo" style="background:rgba(196,113,74,.10);color:var(--warm)">愉悦</span></div>
         </div>
       </div>
     `;
@@ -4462,11 +5463,12 @@ function rebuildChatStaticSections() {
         <button class="chip" onclick="sendChip(this)">😴 睡眠困扰</button>
         <button class="chip" onclick="sendChip(this)">🎉 分享好事</button>
       </div>
-      <div class="chat-input-row">
-        <button class="mic-btn" id="micBtn" onclick="toggleMic()" title="语音输入">🎙</button>
+      <div class="chat-input-row" id="chatInputRow">
+        <button class="mic-btn" id="micBtn" onclick="toggleVoiceMode()" title="语音输入">🎙</button>
         <input class="chat-input" id="chatInput" placeholder="说点什么…" onkeydown="if(event.key==='Enter')sendMsg()" />
         <button class="send-btn" onclick="sendMsg()">→</button>
       </div>
+      <div class="voice-hint" id="voiceHint">点击开始录音</div>
     `;
   }
 }
@@ -4494,7 +5496,7 @@ function rebuildHardwareStaticSections() {
           <div class="alert-icon">⚠️</div>
           <div class="alert-body">
             <div class="alert-name">疑似跌倒提醒</div>
-            <div class="alert-time">2024-03-15 · 客厅 · 已确认安全</div>
+            <div class="alert-time">2026-08-09 · 客厅 · 已确认安全</div>
           </div>
           <div class="alert-level level-med">中级</div>
         </div>
@@ -4502,7 +5504,7 @@ function rebuildHardwareStaticSections() {
           <div class="alert-icon">🚨</div>
           <div class="alert-body">
             <div class="alert-name">确认跌倒告警</div>
-            <div class="alert-time">2024-03-08 · 卫生间 · 已通知家人</div>
+            <div class="alert-time">2026-08-05 · 卫生间 · 已通知家人</div>
           </div>
           <div class="alert-level level-high">紧急</div>
         </div>
@@ -4510,12 +5512,11 @@ function rebuildHardwareStaticSections() {
           <div class="alert-icon">ℹ️</div>
           <div class="alert-body">
             <div class="alert-name">异常姿态提示</div>
-            <div class="alert-time">2024-02-27 · 卧室 · 误报</div>
+            <div class="alert-time">2026-08-02 · 卧室 · 误报</div>
           </div>
           <div class="alert-level level-low">低级</div>
         </div>
       </div>
-      <button class="btn btn-ghost" style="width:100%;margin-top:10px;font-size:12px" onclick="alert('模拟跌倒告警触发！')">🧪 模拟告警测试</button>
     `;
   }
 
@@ -4575,7 +5576,7 @@ function rebuildReportStaticSections() {
           </div>
           <div class="insight-item" onclick="toggleInsightDetails(this)">
             <div class="insight-icon">🌙</div>
-            <div class="insight-text">你通常在晚间 9 点到 10 点更适合进行放松对话，可安排为固定舒缓时段。</div>
+            <div class="insight-text">老李通常在晚间 9 点到 10 点更适合进行放松对话，可安排为固定舒缓时段。</div>
           </div>
           <div class="insight-details">
             <div class="insight-details-content">
@@ -4602,10 +5603,10 @@ function rebuildReportStaticSections() {
       <div class="chart-card">
         <div class="chart-card-title">📝 近期对话</div>
         <div class="conv-list">
-          <div class="conv-row" onclick="openCompanionChat()"><div class="conv-emo">😊</div><div class="conv-body"><div class="conv-title">关于工作压力的对话</div><div class="conv-meta"><span>今天</span><span>18 分钟</span></div></div><div class="conv-score">88</div></div>
-          <div class="conv-row" onclick="openCompanionChat()"><div class="conv-emo">😌</div><div class="conv-body"><div class="conv-title">家人相处问题</div><div class="conv-meta"><span>昨天</span><span>12 分钟</span></div></div><div class="conv-score">74</div></div>
-          <div class="conv-row" onclick="openCompanionChat()"><div class="conv-emo">🤔</div><div class="conv-body"><div class="conv-title">对未来的困惑</div><div class="conv-meta"><span>3 天前</span><span>25 分钟</span></div></div><div class="conv-score">62</div></div>
-          <div class="conv-row" onclick="openCompanionChat()"><div class="conv-emo">🎉</div><div class="conv-body"><div class="conv-title">分享今天的开心事</div><div class="conv-meta"><span>4 天前</span><span>8 分钟</span></div></div><div class="conv-score">95</div></div>
+          <div class="conv-row" onclick="openCompanionChat()"><div class="conv-emo">😊</div><div class="conv-body"><div class="conv-title">关于工作压力的对话</div><div class="conv-meta"><span>2026-08-09</span><span>18 分钟</span><span>愉悦</span></div></div><div class="conv-score">88</div></div>
+          <div class="conv-row" onclick="openCompanionChat()"><div class="conv-emo">😌</div><div class="conv-body"><div class="conv-title">家人相处问题</div><div class="conv-meta"><span>2026-08-08</span><span>12 分钟</span><span>平静</span></div></div><div class="conv-score">74</div></div>
+          <div class="conv-row" onclick="openCompanionChat()"><div class="conv-emo">🤔</div><div class="conv-body"><div class="conv-title">对未来的困惑</div><div class="conv-meta"><span>2026-08-06</span><span>25 分钟</span><span>思虑</span></div></div><div class="conv-score">62</div></div>
+          <div class="conv-row" onclick="openCompanionChat()"><div class="conv-emo">🎉</div><div class="conv-body"><div class="conv-title">分享今天的开心事</div><div class="conv-meta"><span>2026-08-05</span><span>8 分钟</span><span>愉悦</span></div></div><div class="conv-score">95</div></div>
         </div>
       </div>
     `;
@@ -4613,11 +5614,12 @@ function rebuildReportStaticSections() {
 }
 
 function rebuildProfileStaticSections() {
+  const profileNickname = getProfileNickname();
   const avatarCard = document.querySelector('#page-profile .profile-avatar-card');
   if (avatarCard) {
     avatarCard.innerHTML = `
       <div class="pf-avatar">😊</div>
-      <div class="pf-name">小李</div>
+      <div class="pf-name">${profileNickname}</div>
       <div class="pf-sub">加入 42 天 · 气虚体质</div>
       <div class="pf-badges">
         <span class="pf-badge" title="连续打卡">🔥</span>
@@ -4634,7 +5636,6 @@ function rebuildProfileStaticSections() {
       <div class="pf-nav-item" onclick="showPfPanel('hist',this)"><span class="pf-nav-icon">💬</span>对话历史</div>
       <div class="pf-nav-item" onclick="showPfPanel('ach',this)"><span class="pf-nav-icon">🏆</span>我的成就</div>
       <div class="pf-nav-item" onclick="showPfPanel('pref',this)"><span class="pf-nav-icon">⚙️</span>偏好设置</div>
-      <div class="pf-nav-item" onclick="showPfPanel('dh',this)"><span class="pf-nav-icon">🤖</span>数字人配置</div>
     `;
   }
 
@@ -4645,27 +5646,27 @@ function rebuildProfileStaticSections() {
         <div class="info-form">
           <div class="section-label" style="margin-bottom:18px">基本信息</div>
           <div class="form-grid">
-            <div class="form-field"><div class="form-label">昵称</div><input class="form-input" value="小李" /></div>
+            <div class="form-field"><div class="form-label">昵称</div><input class="form-input" id="profileNicknameInput" value="${profileNickname}" /></div>
             <div class="form-field"><div class="form-label">年龄</div><input class="form-input" value="67" /></div>
             <div class="form-field"><div class="form-label">联系电话</div><input class="form-input" value="138****8888" /></div>
             <div class="form-field"><div class="form-label">紧急联系人</div><input class="form-input" value="李明（儿子）" /></div>
           </div>
           <div class="section-label" style="margin-top:22px;margin-bottom:8px">情感画像</div>
           <div class="radar-wrap"><canvas id="radarChart"></canvas></div>
-          <button class="btn btn-primary" style="margin-top:16px">保存修改</button>
+          <button class="btn btn-primary" id="profileSaveBtn" type="button" style="margin-top:16px" onclick="saveProfileChanges(event)">保存修改</button>
         </div>
       </div>
       <div class="pf-panel" id="pfpanel-hist">
         <div class="card">
           <div class="section-label">全部对话记录</div>
           <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
-            <input class="form-input" style="flex:1;min-width:160px" placeholder="搜索关键词…" />
-            <select class="form-input" style="width:120px"><option>全部情绪</option><option>愉悦</option><option>平静</option><option>焦虑</option></select>
+            <input class="form-input" style="flex:1 1 100%;min-width:280px;width:100%" placeholder="搜索关键词…" />
           </div>
           <div class="conv-list">
-            <div class="conv-row"><div class="conv-emo">😊</div><div class="conv-body"><div class="conv-title">关于工作压力的对话</div><div class="conv-meta"><span>2024-03-18</span><span>18 分钟</span><span style="color:var(--sage)">愉悦</span></div></div><div style="display:flex;gap:6px"><button class="icon-btn" title="继续">▶</button><button class="icon-btn" title="删除">🗑</button></div></div>
-            <div class="conv-row"><div class="conv-emo">😌</div><div class="conv-body"><div class="conv-title">家人相处问题</div><div class="conv-meta"><span>2024-03-17</span><span>12 分钟</span><span style="color:var(--sage)">平静</span></div></div><div style="display:flex;gap:6px"><button class="icon-btn" title="继续">▶</button><button class="icon-btn" title="删除">🗑</button></div></div>
-            <div class="conv-row"><div class="conv-emo">🤔</div><div class="conv-body"><div class="conv-title">对未来的困惑</div><div class="conv-meta"><span>2024-03-15</span><span>25 分钟</span><span style="color:#965f2a">思虑</span></div></div><div style="display:flex;gap:6px"><button class="icon-btn" title="继续">▶</button><button class="icon-btn" title="删除">🗑</button></div></div>
+            <div class="conv-row"><div class="conv-emo">😊</div><div class="conv-body"><div class="conv-title">关于工作压力的对话</div><div class="conv-meta"><span>2026-08-09</span><span>18 分钟</span><span style="color:var(--sage)">愉悦</span></div></div><div style="display:flex;gap:6px"><button class="icon-btn" title="删除" type="button" onclick="deleteProfileHistoryRecord(this,event)">🗑</button></div></div>
+            <div class="conv-row"><div class="conv-emo">😌</div><div class="conv-body"><div class="conv-title">家人相处问题</div><div class="conv-meta"><span>2026-08-08</span><span>12 分钟</span><span style="color:var(--sage)">平静</span></div></div><div style="display:flex;gap:6px"><button class="icon-btn" title="删除" type="button" onclick="deleteProfileHistoryRecord(this,event)">🗑</button></div></div>
+            <div class="conv-row"><div class="conv-emo">🤔</div><div class="conv-body"><div class="conv-title">对未来的困惑</div><div class="conv-meta"><span>2026-08-06</span><span>25 分钟</span><span style="color:#965f2a">思虑</span></div></div><div style="display:flex;gap:6px"><button class="icon-btn" title="删除" type="button" onclick="deleteProfileHistoryRecord(this,event)">🗑</button></div></div>
+            <div class="conv-row"><div class="conv-emo">🎉</div><div class="conv-body"><div class="conv-title">分享今天的开心事</div><div class="conv-meta"><span>2026-08-05</span><span>8 分钟</span><span style="color:var(--warm)">愉悦</span></div></div><div style="display:flex;gap:6px"><button class="icon-btn" title="删除" type="button" onclick="deleteProfileHistoryRecord(this,event)">🗑</button></div></div>
           </div>
         </div>
       </div>
@@ -4698,40 +5699,6 @@ function rebuildProfileStaticSections() {
             <div class="toggle-label"><div class="toggle-name">语音交互优先</div><div class="toggle-desc">对话时优先使用语音输入和语音播报</div></div>
             <label class="toggle-sw"><input type="checkbox" /><div class="toggle-track"></div></label>
           </div>
-          <div class="toggle-row">
-            <div class="toggle-label"><div class="toggle-name">深色模式</div><div class="toggle-desc">夜间自动切换深色主题（开发中）</div></div>
-            <label class="toggle-sw"><input type="checkbox" /><div class="toggle-track"></div></label>
-          </div>
-        </div>
-      </div>
-      <div class="pf-panel" id="pfpanel-dh">
-        <div class="card">
-          <div class="section-label">选择数字人形象</div>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px">
-            <div style="border:2px solid var(--warm);border-radius:var(--r-md);padding:16px;text-align:center;cursor:pointer">
-              <div style="font-size:28px;margin-bottom:6px">👩</div>
-              <div style="font-size:12px;font-weight:600;color:var(--ink)">小暖</div>
-              <div style="font-size:10px;color:var(--ink3)">温柔耐心型</div>
-            </div>
-            <div style="border:2px solid var(--cream3);border-radius:var(--r-md);padding:16px;text-align:center;cursor:pointer;opacity:.7">
-              <div style="font-size:28px;margin-bottom:6px">🧑</div>
-              <div style="font-size:12px;font-weight:600;color:var(--ink)">小安</div>
-              <div style="font-size:10px;color:var(--ink3)">冷静理性型</div>
-            </div>
-            <div style="border:2px solid var(--cream3);border-radius:var(--r-md);padding:16px;text-align:center;cursor:pointer;opacity:.7">
-              <div style="font-size:28px;margin-bottom:6px">✨</div>
-              <div style="font-size:12px;font-weight:600;color:var(--ink)">星宝</div>
-              <div style="font-size:10px;color:var(--ink3)">活泼开朗型</div>
-            </div>
-          </div>
-          <div class="section-label">对话风格</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
-            <button class="chip" style="border:1.5px solid var(--warm);color:var(--warm)">温柔陪伴</button>
-            <button class="chip">理性分析</button>
-            <button class="chip">幽默有趣</button>
-            <button class="chip">简洁高效</button>
-          </div>
-          <button class="btn btn-primary">保存配置</button>
         </div>
       </div>
     `;
@@ -4760,7 +5727,7 @@ function repairVisibleText() {
   document.title = '银龄通——基于具身智能的三维空间情感陪护系统';
 
   setHTML('.nav-logo', '银龄通 <span>智能情感陪护系统</span>');
-  setText('#nav-home', '首页');
+  setText('#nav-home', '登录');
   setText('.nav-links button:nth-child(2)', '📘 简介');
   setText('#nav-chat', '💬 陪伴对话');
   setText('#nav-agent', '🤖 智能助手');
@@ -4822,9 +5789,9 @@ function repairVisibleText() {
   setTexts('.chat-center .btn', ['女数字人', '男数字人']);
   setText('.chat-head-title', '与银龄通对话');
   setText('.chat-head-sub', '今天第 3 次对话 · 已持续 12 分钟');
-  setTexts('#historyList .hist-name', ['关于最近的压力', '家人相处问题', '工作中的困惑', '对未来的期待']);
-  setTexts('#historyList .hist-time', ['今天 14:32', '昨天', '3 天前', '上周']);
-  setTexts('#historyList .hist-emo', ['平静', '愉悦', '思虑', '期待']);
+  setTexts('#historyList .hist-name', ['关于工作压力的对话', '家人相处问题', '对未来的困惑', '分享今天的开心事']);
+  setTexts('#historyList .hist-time', ['2026-08-09 · 18 分钟', '2026-08-08 · 12 分钟', '2026-08-06 · 25 分钟', '2026-08-05 · 8 分钟']);
+  setTexts('#historyList .hist-emo', ['愉悦', '平静', '思虑', '愉悦']);
   setTexts('.quick-chips .chip', ['😊 心情不好', '🤍 想倾诉', '😴 睡眠困扰', '🎉 分享好事']);
   const chatInput = document.getElementById('chatInput');
   if (chatInput) chatInput.placeholder = '说点什么…';
@@ -4837,9 +5804,9 @@ function repairVisibleText() {
 
   setText('.agent-sidebar-title', '任务历史');
   setText('.agent-sidebar-sub', '近 7 天共 12 条任务');
-  setTexts('.task-name', ['查询明天天气并提醒出行', '帮我订今晚的外卖', '预约周五的社区医院', '发送节日问候给家人', '查看银行账单']);
-  setTexts('.task-time', ['今天 14:20', '今天 12:05', '昨天', '3 天前', '4 天前']);
-  setTexts('.task-status', ['进行中', '已完成', '已完成', '已完成', '已完成']);
+  setTexts('.task-name', ['查询明天天气并提醒出行', '帮我订今晚的外卖', '预约周五的社区医院', '发送节日问候给家人']);
+  setTexts('.task-time', ['今天 14:20', '今天 12:05', '昨天', '3 天前']);
+  setTexts('.task-status', ['进行中', '已完成', '已完成', '已完成']);
 
   setText('.agent-head-title', '🎯 GUI Agent · 智能任务助手');
   setText('.agent-head-sub', '用自然语言描述任务，银龄通会调用后端 API 并实时展示执行过程。');
@@ -4859,9 +5826,9 @@ function repairVisibleText() {
 
   setTexts('#page-report .chart-card-title', ['情绪趋势', '情绪分布', '💡 智能洞察', '📝 近期对话']);
 
-  setText('#page-profile .pf-name', '小李');
+  setText('#page-profile .pf-name', getProfileNickname());
   setText('#page-profile .pf-sub', '加入 42 天 · 气虚体质');
-  setTexts('#page-profile .pf-nav-item', ['👤 个人资料', '💬 对话历史', '🏆 我的成就', '⚙️ 偏好设置', '🤖 数字人配置']);
+  setTexts('#page-profile .pf-nav-item', ['👤 个人资料', '💬 对话历史', '🏆 我的成就', '⚙️ 偏好设置']);
 
   rebuildHomeStaticSections();
   rebuildChatStaticSections();
@@ -4869,6 +5836,7 @@ function repairVisibleText() {
   rebuildHardwareStaticSections();
   rebuildReportStaticSections();
   rebuildProfileStaticSections();
+  bindProfileSaveButton();
   bindAgentInput();
 }
 
@@ -4891,7 +5859,7 @@ setTimeout(() => {
   const hash = window.location.hash.substring(1);
   if (hash) {
     // 检查哈希值是否对应一个有效的页面
-    const validPages = ['home', 'chat', 'agent', 'hardware', 'report', 'profile'];
+    const validPages = ['home', 'chat', 'agent', 'message', 'hardware', 'report', 'profile'];
     if (validPages.includes(hash)) {
       showPage(hash);
     } else {
@@ -4913,6 +5881,117 @@ setTimeout(() => {
     }
   }, 200);
 }, 100);
+
+// Login Modal Functions
+function openLoginModal() {
+  document.getElementById('loginModal').classList.add('open');
+}
+
+function closeLoginModal() {
+  document.getElementById('loginModal').classList.remove('open');
+  // 清空输入框
+  document.getElementById('login-username').value = '';
+  document.getElementById('login-password').value = '';
+  // clear any transient pending action when user dismisses login
+  try { delete window.pendingAction; } catch(e) { window.pendingAction = undefined; }
+}
+
+function openModeModal() {
+  document.getElementById('modeModal').classList.add('open');
+}
+
+function closeModeModal() {
+  document.getElementById('modeModal').classList.remove('open');
+}
+
+function handleLogin() {
+  const username = document.getElementById('login-username').value;
+  const password = document.getElementById('login-password').value;
+  
+  // 简单验证（实际应用中应该调用后端API）
+  if (!username || !password) {
+    alert('请输入账号和密码');
+    return;
+  }
+  
+  // 模拟登录成功，关闭登录弹窗，打开模式选择弹窗
+  // mark logged in
+  try { localStorage.setItem('loggedIn', '1'); } catch(e) {}
+  closeLoginModal();
+  openModeModal();
+}
+
+function openForgotPasswordModal() {
+  closeLoginModal();
+  document.getElementById('forgotModal').classList.add('open');
+}
+
+function closeForgotPasswordModal() {
+  document.getElementById('forgotModal').classList.remove('open');
+  document.getElementById('forgot-email').value = '';
+}
+
+function handleForgotPassword() {
+  const account = document.getElementById('forgot-email').value;
+  if (!account) {
+    alert('请输入账号或手机号');
+    return;
+  }
+  alert('已向您的账号发送重置链接，请在邮箱或短信中查收。');
+  closeForgotPasswordModal();
+}
+
+function openRegisterModal() {
+  closeLoginModal();
+  document.getElementById('registerModal').classList.add('open');
+}
+
+function closeRegisterModal() {
+  document.getElementById('registerModal').classList.remove('open');
+  document.getElementById('register-username').value = '';
+  document.getElementById('register-password').value = '';
+}
+
+function handleRegister() {
+  const username = document.getElementById('register-username').value;
+  const password = document.getElementById('register-password').value;
+  if (!username || !password) {
+    alert('请输入账号和密码');
+    return;
+  }
+  alert('注册成功，请使用新账号登录。');
+  closeRegisterModal();
+}
+
+function selectMode(mode) {
+  closeModeModal();
+
+  // 如果存在待完成动作（例如从首页点击进入数字人），优先处理
+  const pending = window.pendingAction;
+  try { delete window.pendingAction; } catch(e) { window.pendingAction = undefined; }
+
+  if (pending === 'companion') {
+    if (mode === 'elder') {
+      // 跳转到数字人对话系统，附带 mode 参数
+      const url = COMPANION_CHAT_SERVER_PATH + (COMPANION_CHAT_SERVER_PATH.includes('?') ? '&mode=elder' : '?mode=elder');
+      window.location.assign(url);
+      return;
+    } else {
+      // 家属模式：进入家属管理页（profile）
+      showPage('profile');
+      return;
+    }
+  }
+
+  // 根据选择的模式执行不同的操作（无 pending 时的原有逻辑）
+  if (mode === 'family') {
+    alert('已选择家属模式，即将跳转到家属管理页面');
+    showPage('profile');
+  } else if (mode === 'elder') {
+    alert('已选择老年模式，正在跳转到数字人对话系统');
+    window.location.href = 'batch_video.html?mode=elder';
+  }
+}
 </script>
 </body>
 </html>

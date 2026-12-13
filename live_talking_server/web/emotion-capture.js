@@ -18,6 +18,18 @@
  *   capture.start();
  */
 
+async function parseJsonResponse(response) {
+    const rawText = await response.text();
+    if (!rawText || typeof rawText !== 'string') {
+        throw new Error('响应体为空');
+    }
+    const trimmed = rawText.trim();
+    if (!trimmed.startsWith('{')) {
+        throw new Error(`响应格式异常 (${response.status}): ${trimmed.slice(0, 80)}`);
+    }
+    return JSON.parse(trimmed);
+}
+
 class EmotionCapture {
     /**
      * 默认配置
@@ -398,7 +410,7 @@ class EmotionCapture {
             throw new Error(`HTTP ${response.status}`);
         }
 
-        const result = await response.json();
+        const result = await parseJsonResponse(response);
 
         if (result.code !== 0) {
             throw new Error(result.msg || 'Detection failed');
@@ -421,7 +433,7 @@ class EmotionCapture {
             throw new Error(`HTTP ${response.status}`);
         }
 
-        const result = await response.json();
+        const result = await parseJsonResponse(response);
 
         if (result.code !== 0) {
             throw new Error(result.msg || 'Failed to get context');
